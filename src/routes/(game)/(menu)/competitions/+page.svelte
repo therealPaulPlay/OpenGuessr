@@ -104,7 +104,7 @@
 		if (competitionIdFromLink) {
 			showConfirmPopup(
 				"Enter competition?",
-				"This will start the competition from your link. You can only enter a competition once.",
+				"This will start the competition from your link. You can only enter this competition once.",
 				() => {
 					if (!$isAuthenticated) return signupPrompt(() => enterCompetition(competitionIdFromLink));
 					enterCompetition(competitionIdFromLink);
@@ -356,7 +356,7 @@
 						playSound("basic_button");
 
 						const action = () => {
-							showConfirmPopup("Enter competition?", "You can only enter a competition once.", () => {
+							showConfirmPopup("Enter competition?", "You can only enter this competition once.", () => {
 								enterCompetition(id);
 							});
 						};
