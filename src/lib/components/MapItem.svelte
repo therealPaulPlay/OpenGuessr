@@ -36,6 +36,7 @@
 	tabindex={href ? undefined : 0}
 	onclick={(event) => {
 		if (href) event.preventDefault(); // Href is only for crawlers
+		if (disabled) return;
 		onclick?.(event);
 	}}
 >
@@ -211,7 +212,7 @@
 		aspect-ratio: 16/9;
 	}
 
-	.map-item:hover .play-map-cover {
+	.map-item:not(.disabled):hover .play-map-cover {
 		opacity: 1;
 	}
 
@@ -233,6 +234,6 @@
 
 	.disabled {
 		opacity: 0.5;
-		pointer-events: none;
+		cursor: not-allowed;
 	}
 </style>

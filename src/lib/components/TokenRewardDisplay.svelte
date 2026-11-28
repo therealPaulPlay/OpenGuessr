@@ -16,7 +16,7 @@
 <div class="token-reward-display" class:token-reward-background={tokens > 0}>
 	<div class="sparkles" class:animated-sparkles={tokens > 0}></div>
 	<div class="token-box" style:opacity={tokens == 0 ? 0.5 : 1}>
-		<h2 class="title-text">+&hairsp;{$animatedTokens.toFixed(0)}</h2>
+		<h3 class="title-text">+&hairsp;{$animatedTokens.toFixed(0)}</h3>
 		<img class="token-icon" alt="token" src="/img/token_icon_white.png" />
 	</div>
 </div>
@@ -52,7 +52,6 @@
 	.token-icon {
 		width: 30px;
 		height: 30px;
-		margin-bottom: -4px;
 	}
 	.sparkles {
 		position: absolute;
