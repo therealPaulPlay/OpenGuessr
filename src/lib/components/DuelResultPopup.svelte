@@ -44,18 +44,18 @@
 		<div class="result-box">
 			<Flame
 				class="result-text"
-				strokeWidth={2.75}
+				strokeWidth={2}
 				size={25}
 				style="margin-right: 2px; margin-bottom: -2px; opacity: {$duelWinStreak == 0 ? 0.5 : 1}"
 			/>
-			<h2 class="result-text" style:opacity={$duelWinStreak == 0 ? 0.5 : 1}>
+			<h3 class="result-text" style:opacity={$duelWinStreak == 0 ? 0.5 : 1}>
 				{$duelWinStreak}
-			</h2>
+			</h3>
 		</div>
 		<div class="result-box">
-			<h2 class="result-text">
+			<h3 class="result-text">
 				{$eloChange >= 0 ? "+" : "-"}&hairsp;{Math.abs($animatedElo.toFixed(0))} Elo
-			</h2>
+			</h3>
 		</div>
 		<TokenRewardDisplay tokens={$tokenGain} />
 	</div>
