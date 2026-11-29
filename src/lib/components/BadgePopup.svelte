@@ -54,7 +54,7 @@
 		</div>
 	</div>
 	<div class="badge-label">
-		<p>For streaks finished</p>
+		<p>For highest country streak</p>
 		<p id="streak-badge-status" class="unlock-badge-status">
 			5 <ArrowRight size="13" /> 15 <ArrowRight size="13" /> 50 <ArrowRight size="13" /> 100
 		</p>
@@ -130,7 +130,7 @@
 	}
 
 	.unlock-badge-status {
-		background-color: rgba(0, 0, 0, 0.1);
+		background-color: var(--box-color-dark);
 		padding: 3px;
 		padding-inline: 7px;
 		border-radius: var(--panel-margin);
