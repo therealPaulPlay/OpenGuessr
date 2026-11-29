@@ -1,6 +1,6 @@
 <!-- A popup where you can search for other players and send out friend requests -->
 <script>
-	import { Popup, showErrorPopup, Chip } from "openguessr-ui";
+	import { Popup, Chip } from "openguessr-ui";
 	import { playSound } from "$lib/utils/soundManager";
 	import { friendBrowserPopup, inboxPopup, outboxPopup } from "$lib/stores/uiStore";
 	import { sendFriendRequest } from "$lib/utils/sendFriendRequest";
@@ -12,39 +12,35 @@
 	let userSearchResults = $state();
 	let searchQuery = $state("");
 	let yourId = $state();
+	let errorText = $state("Search results show here.");
 
 	async function startSearch() {
 		userSearchResults = undefined;
 		yourId = localStorage.getItem("id") || -1;
 
-		if (!searchQuery) return;
+		if (!searchQuery) {
+			errorText = "Search results show here.";
+			return;
+		}
+
+		errorText = "Loading...";
 
 		try {
-			const query = searchQuery;
-
-			if (!query) {
-				showErrorPopup("Empty search", "The search input cannot be empty.", "Missing query");
-				return;
-			}
-
-			const response = await fetch($apiUrl + "/friends/search/" + query, {
+			const response = await fetch($apiUrl + "/friends/search/" + searchQuery, {
 				method: "GET",
 				headers: {
 					"Content-Type": "application/json",
 				},
 			});
 
-			if (response.ok) {
-				const data = await response.json();
-				userSearchResults = data.users;
-				if (userSearchResults.length == 0) userSearchResults = undefined;
-			} else {
-				console.error("Error loading the user browser: " + response.status);
-				showErrorPopup("Error loading users", "An error occurred loading users in the user browser.", response.status);
-			}
+			if (!response.ok) throw new Error(response.status);
+
+			const data = await response.json();
+			if (data.users.length) userSearchResults = data.users;
+			else errorText = "No results.";
 		} catch (error) {
-			console.error("Fetch/Network error occurred while loading user browser results: ", error);
-			showErrorPopup("Error loading users (Network)", "A network error occurred loading users in the user browser.", error);
+			console.error("Error loading user browser results:", error);
+			errorText = "Error: " + error.message;
 		}
 	}
 </script>
@@ -111,7 +107,7 @@
 					</div>
 				{/each}
 			{:else}
-				<p class="player-search-error">No results.</p>
+				<p class="player-search-error">{errorText}</p>
 			{/if}
 		</div>
 	</div>
