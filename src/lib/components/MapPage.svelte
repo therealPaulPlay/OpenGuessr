@@ -503,10 +503,10 @@
 	<!-- Info boxes -->
 	<div class="information">
 		<div class="location-amount-info info-element">
-			<div class="pin-icon-container">
+			<div style:opacity="0.5">
 				<MapPin size={100} strokeWidth={0.75} />
 			</div>
-			<p class="location-amount-text">{mapLocationData?.locations?.length?.toLocaleString() || "..."} Locations</p>
+			<p style:opacity="0.5">{mapLocationData?.locations?.length?.toLocaleString() || "..."} Locations</p>
 		</div>
 		<div class="description-info info-element">
 			<div class="description-scroll of-top of-bottom">
@@ -756,14 +756,6 @@
 		height: 225px;
 		flex-basis: 25%;
 		color: white;
-	}
-
-	.pin-icon-container {
-		opacity: 0.5;
-	}
-
-	.location-amount-text {
-		opacity: 0.5;
 	}
 
 	textarea {

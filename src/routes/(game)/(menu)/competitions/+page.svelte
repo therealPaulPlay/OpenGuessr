@@ -7,7 +7,7 @@
 	import { loadCompetition } from "$lib/logic/competitionLogic";
 	import { isAuthenticated } from "$lib/stores/accountStore";
 	import { goto, afterNavigate } from "$app/navigation";
-	import { Plus, Search, Timer } from "@lucide/svelte";
+	import { Plus, Search, Timer, UserRoundGroup } from "@lucide/svelte";
 	import { onMount } from "svelte";
 	import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
 	import { restrictionNames } from "$lib/stores/context-specific/restrictionStore";
@@ -17,6 +17,7 @@
 	import { getCompetitions } from "$lib/utils/getCompetitions";
 	import Tray from "$lib/components/Tray.svelte";
 	import { innerWidth } from "svelte/reactivity/window";
+	import CompetitionResultLeaderboard from "$lib/components/CompetitionResultLeaderboard.svelte";
 
 	const competitionsEndpoint = $apiUrl + "/competitions";
 
@@ -427,22 +428,20 @@
 						class="competition-fade-in-item daily-expired-collapsible"
 						ontoggle={() => playSound("toggle_button")}
 					>
-						{@render competitionItem(
-							entry.id,
-							entry.name,
-							entry.author,
-							entry.author_id,
-							entry.playercount,
-							entry.restriction,
-							entry.duration,
-							entry.remainingDuration,
-							entry.location_amount,
-							entry.round_length,
-							entry.description,
-							entry.expired,
-							entry.entered,
-							true,
-						)}
+						<div class="yesterday-item">
+							<div class="yesterday-leaderboard-box of-top of-bottom">
+								<CompetitionResultLeaderboard competitionId={entry.id} inPage={true} />
+							</div>
+							<div class="yesterday-player-number">
+								<div id="large" style:opacity="0.5">
+									<UserRoundGroup strokeWidth={0.75} size={100} />
+								</div>
+								<div id="small" style:opacity="0.5" style:margin-left="var(--content-margin)">
+									<UserRoundGroup strokeWidth={2} />
+								</div>
+								<p style:opacity="0.5">{entry.playercount} plays</p>
+							</div>
+						</div>
 					</Collapsible>
 				{/if}
 			{/each}
@@ -649,6 +648,8 @@
 
 	:global(.daily-expired-collapsible) {
 		grid-column: 1 / -1;
+		container-name: daily-expired;
+		container-type: inline-size;
 	}
 
 	.label {
@@ -924,6 +925,68 @@
 
 		.clock-mascot {
 			right: 0;
+		}
+	}
+
+	.yesterday-item {
+		display: flex;
+		gap: var(--box-margin);
+	}
+
+	.yesterday-leaderboard-box {
+		max-height: 330px;
+		height: 330px;
+		overflow-y: auto;
+		scrollbar-width: none;
+		flex-grow: 8;
+		flex-basis: 350px;
+		max-width: 100%;
+	}
+
+	.yesterday-player-number {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		flex-direction: column;
+		gap: var(--layout-margin);
+		flex-basis: 275px;
+		max-width: 100%;
+		background-color: var(--box-color);
+		box-shadow: var(--box-shadow);
+		border-radius: var(--box-margin);
+		padding: var(--box-margin);
+		padding-block: calc(var(--box-margin) + var(--layout-margin));
+		flex-grow: 1;
+		color: white;
+	}
+
+	.yesterday-player-number #large {
+		display: flex;
+	}
+
+	.yesterday-player-number #small {
+		display: none;
+	}
+
+	@container daily-expired (max-width: 650px) {
+		.yesterday-item {
+			flex-direction: column-reverse;
+		}
+
+		.yesterday-player-number {
+			padding-block: var(--box-margin);
+			flex-direction: row;
+			gap: var(--box-margin);
+			justify-content: start;
+			flex-basis: 0;
+		}
+
+		.yesterday-player-number #large {
+			display: none;
+		}
+
+		.yesterday-player-number #small {
+			display: flex;
 		}
 	}
 </style>
