@@ -8,6 +8,7 @@
 	import { playSound } from "$lib/utils/soundManager";
 	import { get } from "svelte/store";
 	import { untrack } from "svelte";
+	import { fade } from "svelte/transition";
 
 	// Local state variables
 	let matchEntries = $state([]);
@@ -113,7 +114,7 @@
 				<p class="player-search-error">Loading...</p>
 			{:else if matchEntries.duels && matchEntries.duels.length > 0}
 				{#each matchEntries.duels as entry}
-					<div class="match-history-item-container">
+					<div class="match-history-item-container" transition:fade|global={{ duration: 150 }}>
 						<div
 							class="match-history-item of-left of-right"
 							class:your-match={!currentFilterId &&
