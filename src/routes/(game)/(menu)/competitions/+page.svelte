@@ -433,8 +433,11 @@
 								<CompetitionResultLeaderboard competitionId={entry.id} inPage={true} />
 							</div>
 							<div class="yesterday-player-number">
-								<div style:opacity="0.5">
-									<UserRoundGroup size={100} strokeWidth={0.75} />
+								<div id="large" style:opacity="0.5">
+									<UserRoundGroup strokeWidth={0.75} size={100} />
+								</div>
+								<div id="small" style:opacity="0.5" style:margin-left="var(--content-margin)">
+									<UserRoundGroup strokeWidth={2} />
 								</div>
 								<p style:opacity="0.5">{entry.playercount} plays</p>
 							</div>
@@ -645,6 +648,8 @@
 
 	:global(.daily-expired-collapsible) {
 		grid-column: 1 / -1;
+		container-name: daily-expired;
+		container-type: inline-size;
 	}
 
 	.label {
@@ -925,7 +930,6 @@
 
 	.yesterday-item {
 		display: flex;
-		flex-wrap: wrap-reverse;
 		gap: var(--box-margin);
 	}
 
@@ -935,7 +939,7 @@
 		overflow-y: auto;
 		scrollbar-width: none;
 		flex-grow: 8;
-		width: 350px;
+		flex-basis: 350px;
 		max-width: 100%;
 	}
 
@@ -945,7 +949,7 @@
 		align-items: center;
 		flex-direction: column;
 		gap: var(--layout-margin);
-		width: 275px;
+		flex-basis: 275px;
 		max-width: 100%;
 		background-color: var(--box-color);
 		box-shadow: var(--box-shadow);
@@ -954,5 +958,35 @@
 		padding-block: calc(var(--box-margin) + var(--layout-margin));
 		flex-grow: 1;
 		color: white;
+	}
+
+	.yesterday-player-number #large {
+		display: flex;
+	}
+
+	.yesterday-player-number #small {
+		display: none;
+	}
+
+	@container daily-expired (max-width: 650px) {
+		.yesterday-item {
+			flex-direction: column-reverse;
+		}
+
+		.yesterday-player-number {
+			padding-block: var(--box-margin);
+			flex-direction: row;
+			gap: var(--box-margin);
+			justify-content: start;
+			flex-basis: 0;
+		}
+
+		.yesterday-player-number #large {
+			display: none;
+		}
+
+		.yesterday-player-number #small {
+			display: flex;
+		}
 	}
 </style>

@@ -10,6 +10,7 @@
 	import { mobile } from "$lib/stores/context-specific/platformSettingsStore";
 	import { isAuthenticated } from "$lib/stores/accountStore";
 	import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
+	import { fade } from "svelte/transition";
 
 	let { leaderboardName = $bindable(), competitionId, inPage = false } = $props();
 
@@ -91,7 +92,11 @@
 	</div>
 {/if}
 {#snippet rankItem(entry)}
-	<div class="rank-item" class:rank-you={entry.id == localStorage.getItem("id")}>
+	<div
+		class="rank-item"
+		class:rank-you={entry.id == localStorage.getItem("id")}
+		transition:fade|global={{ duration: 150 }}
+	>
 		<p>#{entry.position}</p>
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -110,7 +115,7 @@
 	</div>
 {/snippet}
 <div class="ranking-display">
-	<div class="ranking-display-scroll of-top of-bottom" style:max-height={inPage ? "310px" : "400px"}>
+	<div class="ranking-display-scroll of-top of-bottom" style:max-height={inPage ? "310px" : "410px"}>
 		{#if friendsEntries?.length > 0}
 			{#each friendsEntries as entry}
 				{@render rankItem(entry)}
