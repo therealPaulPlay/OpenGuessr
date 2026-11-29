@@ -7,7 +7,7 @@
 	import { loadCompetition } from "$lib/logic/competitionLogic";
 	import { isAuthenticated } from "$lib/stores/accountStore";
 	import { goto, afterNavigate } from "$app/navigation";
-	import { Plus, Search, Timer } from "@lucide/svelte";
+	import { Plus, Search, Timer, UserRoundGroup } from "@lucide/svelte";
 	import { onMount } from "svelte";
 	import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
 	import { restrictionNames } from "$lib/stores/context-specific/restrictionStore";
@@ -17,6 +17,7 @@
 	import { getCompetitions } from "$lib/utils/getCompetitions";
 	import Tray from "$lib/components/Tray.svelte";
 	import { innerWidth } from "svelte/reactivity/window";
+	import CompetitionResultLeaderboard from "$lib/components/CompetitionResultLeaderboard.svelte";
 
 	const competitionsEndpoint = $apiUrl + "/competitions";
 
@@ -427,22 +428,17 @@
 						class="competition-fade-in-item daily-expired-collapsible"
 						ontoggle={() => playSound("toggle_button")}
 					>
-						{@render competitionItem(
-							entry.id,
-							entry.name,
-							entry.author,
-							entry.author_id,
-							entry.playercount,
-							entry.restriction,
-							entry.duration,
-							entry.remainingDuration,
-							entry.location_amount,
-							entry.round_length,
-							entry.description,
-							entry.expired,
-							entry.entered,
-							true,
-						)}
+						<div class="yesterday-item">
+							<div class="yesterday-leaderboard-box of-top of-bottom">
+								<CompetitionResultLeaderboard competitionId={entry.id} inPage={true} />
+							</div>
+							<div class="yesterday-player-number">
+								<div style:opacity="0.5">
+									<UserRoundGroup size={100} strokeWidth={0.75} />
+								</div>
+								<p style:opacity="0.5">{entry.playercount} plays</p>
+							</div>
+						</div>
 					</Collapsible>
 				{/if}
 			{/each}
@@ -925,5 +921,38 @@
 		.clock-mascot {
 			right: 0;
 		}
+	}
+
+	.yesterday-item {
+		display: flex;
+		flex-wrap: wrap-reverse;
+		gap: var(--box-margin);
+	}
+
+	.yesterday-leaderboard-box {
+		max-height: 320px;
+		height: 320px;
+		overflow-y: auto;
+		scrollbar-width: none;
+		flex-grow: 8;
+		width: 350px;
+		max-width: 100%;
+	}
+
+	.yesterday-player-number {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		flex-direction: column;
+		gap: var(--layout-margin);
+		width: 275px;
+		max-width: 100%;
+		background-color: var(--box-color);
+		box-shadow: var(--box-shadow);
+		border-radius: var(--box-margin);
+		padding: var(--box-margin);
+		padding-block: calc(var(--box-margin) + var(--layout-margin));
+		flex-grow: 1;
+		color: white;
 	}
 </style>

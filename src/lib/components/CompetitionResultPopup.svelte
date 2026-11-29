@@ -1,23 +1,14 @@
 <script>
-	import { Popup, TitleSeparator, showErrorPopup } from "openguessr-ui";
-	import { page } from "$app/state";
-	import SupporterTag from "$lib/components/SupporterTag.svelte";
+	import { Popup } from "openguessr-ui";
 	import { competitionResultPopup } from "$lib/stores/uiStore";
 	import { competitionResultId, competitionResultRating } from "$lib/stores/context-specific/competitionStore";
 	import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
-	import { isAuthenticated } from "$lib/stores/accountStore";
-	import { showProfile } from "$lib/utils/showProfile";
 	import { playSound } from "$lib/utils/soundManager";
-	import { copyShareLink } from "$lib/utils/copyShareLink";
-	import { Frown, Link, Share2, Smile, TriangleAlert } from "@lucide/svelte";
-	import { blur } from "svelte/transition";
+	import { Frown, Smile, TriangleAlert } from "@lucide/svelte";
 	import { get } from "svelte/store";
-	import { mobile } from "$lib/stores/context-specific/platformSettingsStore";
+	import CompetitionResultLeaderboard from "./CompetitionResultLeaderboard.svelte";
 
-	let leaderboardEntries = $state([]);
-	let friendsEntries = $state([]);
-	let leaderboardName = $state("Default");
-
+	let leaderboardName = $state("");
 	let showRatingBox = $state(false);
 	let ratingsButtonBox = $state(false);
 	let ratingText = $state();
@@ -25,55 +16,12 @@
 	// Reload whenever the popup opens
 	competitionResultPopup.subscribe((open) => {
 		if (!open) return;
-
-		leaderboardEntries = undefined;
-		friendsEntries = undefined;
-		leaderboardName = "...";
 		showRatingBox = get(competitionResultRating);
-
 		if (showRatingBox) {
 			ratingsButtonBox = true;
 			ratingText = "How did you like this competition?";
 		}
-
-		loadLeaderboardFromServer(get(competitionResultId));
 	});
-
-	async function loadLeaderboardFromServer(id) {
-		try {
-			const userId = localStorage.getItem("id");
-			const url = $apiUrl + "/competitions/leaderboard/" + id + (userId ? "?id=" + userId : "");
-
-			const response = await fetch(url, {
-				method: "GET",
-			});
-
-			if (response.ok) {
-				const data = await response.json();
-				leaderboardEntries = data.leaderboard;
-				friendsEntries = data?.friendsLeaderboard || [];
-				leaderboardName = data.name;
-			} else {
-				let responseData = null;
-
-				try {
-					responseData = await response.json();
-				} catch {}
-
-				if (responseData?.error) {
-					showErrorPopup("Failed loading a leaderboard", "An error occurred loading a leaderboard", responseData.error);
-				} else {
-					showErrorPopup(
-						"Unknown error loading a leaderboard",
-						"An unknown erorr occurred loading a leaderboard.",
-						"Request failed with status " + response.status + ".",
-					);
-				}
-			}
-		} catch (error) {
-			console.error("Error occurred during leaderboard load: ", error);
-		}
-	}
 
 	async function submitRating(factor) {
 		ratingsButtonBox = false;
@@ -113,98 +61,9 @@
 
 <Popup slim={true} bind:open={$competitionResultPopup}>
 	<div class="popup-title">
-		<h1 id="leaderboard-header" class="text-header-left">Results for <i>{leaderboardName}</i></h1>
+		<h1 id="leaderboard-header" class="text-header-left">Results for <i>{leaderboardName || "..."}</i></h1>
 	</div>
-	<TitleSeparator text="You & friends" />
-	<!-- svelte-ignore a11y_click_events_have_key_events -->
-	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-	{#if !$isAuthenticated}
-		<div class="friends-not-played-container">
-			<p class="friends-not-played" style:text-align="center">Sign up to compete with friends!</p>
-		</div>
-	{:else}
-		{#if friendsEntries?.length > 0}
-			<div class="ranking-display" style:margin-bottom="var(--box-margin)">
-				<div class="ranking-display-scroll ranking-display-scroll-short of-top of-bottom">
-					{#each friendsEntries as entry}
-						<div class="rank-item" transition:blur class:rank-you={entry.id == localStorage.getItem("id")}>
-							<p>#{entry.position}</p>
-							<p
-								class="center-entry"
-								onclick={() => {
-									showProfile(entry.id);
-								}}
-							>
-								{entry.userName}
-								{#if entry.supporter_level > 0}
-									<SupporterTag />
-								{/if}
-							</p>
-							<p>{entry.score.toLocaleString()} Pts.</p>
-						</div>
-					{/each}
-				</div>
-			</div>
-		{/if}
-		<div class="friends-not-played-container">
-			<p class="friends-not-played">
-				{!friendsEntries ? "Loading..." : "Invite friends to enter this competition."}
-			</p>
-			<button
-				class="standard-button bright"
-				onclick={() => {
-					playSound("basic_button");
-					copyShareLink(page.url.origin + "/competitions?enter=" + $competitionResultId);
-				}}
-			>
-				{#if $mobile}
-					Share link<Share2
-						size={20}
-						strokeWidth={2.25}
-						style="margin-bottom: -2px; margin-left: var(--content-margin);"
-					/>
-				{:else}
-					Copy link<Link
-						size={20}
-						strokeWidth={2.25}
-						style="margin-bottom: -2px; margin-left: var(--content-margin);"
-					/>
-				{/if}
-			</button>
-		</div>
-	{/if}
-	<TitleSeparator text="All" />
-	<div class="ranking-display">
-		<div class="ranking-display-scroll of-top of-bottom">
-			{#if leaderboardEntries?.length > 0}
-				{#each leaderboardEntries as entry}
-					<div class="rank-item" transition:blur class:rank-you={entry.id == localStorage.getItem("id")}>
-						<p>#{entry.position}</p>
-						<p
-							class="center-entry"
-							onclick={() => {
-								showProfile(entry.id);
-							}}
-						>
-							{entry.userName}
-							{#if entry.supporter_level > 0}
-								<SupporterTag />
-							{/if}
-						</p>
-						<p>{entry.score.toLocaleString()} Pts.</p>
-					</div>
-				{/each}
-			{:else}
-				<div class="empty-leaderboard-box">
-					{#if leaderboardEntries}
-						<p class="error-text">No entries yet.</p>
-					{:else}
-						<p class="error-text">Loading...</p>
-					{/if}
-				</div>
-			{/if}
-		</div>
-	</div>
+	<CompetitionResultLeaderboard bind:leaderboardName competitionId={$competitionResultId} />
 	{#if showRatingBox}
 		<div id="rating-box">
 			<p id="rating-text">{ratingText || "Default rating text."}</p>
@@ -249,104 +108,6 @@
 <style>
 	.text-header-left {
 		text-align: left;
-	}
-
-	.error-text {
-		width: 100%;
-		text-align: center;
-		opacity: 0.5;
-		margin-top: var(--layout-margin);
-	}
-
-	.empty-leaderboard-box {
-		height: 300px;
-		width: 100%;
-		display: flex;
-		align-items: center;
-	}
-
-	.ranking-display {
-		box-shadow: var(--box-shadow);
-		border-radius: var(--box-margin);
-		width: 100%; /* Fix for Safari */
-		background-color: var(--box-color);
-		padding: var(--box-margin);
-		position: relative;
-	}
-
-	.ranking-display-scroll {
-		overflow-x: hidden;
-		overflow-y: auto;
-		gap: var(--box-margin);
-		display: flex;
-		scrollbar-width: none;
-		width: 100%;
-		max-height: 400px;
-		justify-content: safe center;
-		flex-direction: column;
-		border-radius: var(--content-margin);
-	}
-
-	.ranking-display-scroll-short {
-		max-height: 210px;
-	}
-
-	.rank-item {
-		background-color: var(--box-color);
-		box-shadow: var(--box-shadow);
-		border-radius: var(--content-margin);
-		width: 100%;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: var(--content-margin);
-		padding-inline: var(--box-margin);
-		gap: var(--box-margin);
-	}
-
-	.rank-item p {
-		text-wrap: nowrap;
-	}
-
-	.rank-you {
-		background-color: rgba(255, 255, 255, 0.2);
-		box-shadow: var(--bulb-shadow);
-	}
-
-	.center-entry {
-		width: 50%;
-		text-align: center;
-		transition: opacity 250ms ease;
-		cursor: pointer;
-		user-select: none;
-		mask-image: linear-gradient(to right, transparent, black 0%, black 90%, transparent);
-	}
-
-	.center-entry:hover {
-		opacity: 0.5;
-	}
-
-	.friends-not-played {
-		opacity: 0.5;
-		padding-inline: var(--content-margin);
-		flex-grow: 100;
-	}
-
-	.friends-not-played-container {
-		display: flex;
-		justify-items: center;
-		align-items: center;
-		gap: var(--box-margin);
-		border-radius: var(--box-margin);
-		background-color: var(--box-color);
-		box-shadow: var(--box-shadow);
-		padding: var(--box-margin);
-		flex-wrap: wrap;
-	}
-
-	.friends-not-played-container button {
-		margin-left: auto;
-		flex-grow: 1;
 	}
 
 	#rating-box {
