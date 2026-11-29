@@ -2,7 +2,7 @@
 	import { onMount } from "svelte";
 	import SupporterTag from "./SupporterTag.svelte";
 	import { showProfile } from "$lib/utils/showProfile";
-	import { showErrorPopup, TitleSeparator } from "openguessr-ui";
+	import { showErrorPopup } from "openguessr-ui";
 	import { Link, Share2 } from "@lucide/svelte";
 	import { copyShareLink } from "$lib/utils/copyShareLink";
 	import { playSound } from "$lib/utils/soundManager";
@@ -64,92 +64,62 @@
 	});
 </script>
 
-{const showYouAndFriendsSection = $derived(showInvite || friendsEntries?.length > 0)}
-{#if showYouAndFriendsSection}
-	<TitleSeparator text="You & friends" class={inPage ? "no-margin-top" : ""} />
-	<!-- svelte-ignore a11y_click_events_have_key_events -->
-	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-	{#if !$isAuthenticated}
-		<div class="friends-not-played-container">
-			<p class="friends-not-played" style:text-align="center">Sign up to compete with friends!</p>
-		</div>
-	{:else}
-		{#if friendsEntries?.length > 0}
-			<div class="ranking-display" style:margin-bottom="var(--box-margin)">
-				<div class="ranking-display-scroll ranking-display-scroll-short of-top of-bottom">
-					{#each friendsEntries as entry}
-						<div class="rank-item" class:rank-you={entry.id == localStorage.getItem("id")}>
-							<p>#{entry.position}</p>
-							<p
-								class="center-entry"
-								onclick={() => {
-									showProfile(entry.id);
-								}}
-							>
-								{entry.userName}
-								{#if entry.supporter_level > 0}
-									<SupporterTag />
-								{/if}
-							</p>
-							<p>{entry.score.toLocaleString()} Pts.</p>
-						</div>
-					{/each}
-				</div>
-			</div>
-		{/if}
-		{#if showInvite}
-			<div class="friends-not-played-container">
-				<p class="friends-not-played">Invite friends to enter this competition.</p>
-				<button
-					class="standard-button bright"
-					onclick={() => {
-						playSound("basic_button");
-						copyShareLink(page.url.origin + "/competitions?enter=" + competitionId);
-					}}
-				>
-					{#if $mobile}
-						Share link<Share2
-							size={20}
-							strokeWidth={2.25}
-							style="margin-bottom: -2px; margin-left: var(--content-margin);"
-						/>
-					{:else}
-						Copy link<Link
-							size={20}
-							strokeWidth={2.25}
-							style="margin-bottom: -2px; margin-left: var(--content-margin);"
-						/>
-					{/if}
-				</button>
-			</div>
-		{/if}
-	{/if}
-	<TitleSeparator text="All" />
+{#if !$isAuthenticated && showInvite}
+	<div class="friends-not-played-container">
+		<p class="friends-not-played" style:text-align="center">Sign up to compete with friends!</p>
+	</div>
+{:else if showInvite}
+	<div class="friends-not-played-container">
+		<p class="friends-not-played">Invite friends to enter this competition.</p>
+		<button
+			class="standard-button bright"
+			onclick={() => {
+				playSound("basic_button");
+				copyShareLink(page.url.origin + "/competitions?enter=" + competitionId);
+			}}
+		>
+			{#if $mobile}
+				Share link<Share2
+					size={20}
+					strokeWidth={2.25}
+					style="margin-bottom: -2px; margin-left: var(--content-margin);"
+				/>
+			{:else}
+				Copy link<Link size={20} strokeWidth={2.25} style="margin-bottom: -2px; margin-left: var(--content-margin);" />
+			{/if}
+		</button>
+	</div>
 {/if}
+{#snippet rankItem(entry)}
+	<div class="rank-item" class:rank-you={entry.id == localStorage.getItem("id")}>
+		<p>#{entry.position}</p>
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<p
+			class="center-entry"
+			onclick={() => {
+				showProfile(entry.id);
+			}}
+		>
+			{entry.userName}
+			{#if entry.supporter_level > 0}
+				<SupporterTag />
+			{/if}
+		</p>
+		<p>{entry.score.toLocaleString()} Pts.</p>
+	</div>
+{/snippet}
 <div class="ranking-display">
-	<div
-		class="ranking-display-scroll of-top of-bottom"
-		style:max-height={inPage && showYouAndFriendsSection ? "" : inPage ? "300px" : "400px"}
-	>
+	<div class="ranking-display-scroll of-top of-bottom" style:max-height={inPage ? "310px" : "400px"}>
+		{#if friendsEntries?.length > 0}
+			{#each friendsEntries as entry}
+				{@render rankItem(entry)}
+			{/each}
+			<div class="line"></div>
+		{/if}
 		{#if leaderboardEntries?.length > 0}
 			{#each leaderboardEntries as entry}
-				<div class="rank-item" class:rank-you={entry.id == localStorage.getItem("id")}>
-					<p>#{entry.position}</p>
-					<!-- svelte-ignore a11y_click_events_have_key_events -->
-					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-					<p
-						class="center-entry"
-						onclick={() => {
-							showProfile(entry.id);
-						}}
-					>
-						{entry.userName}
-						{#if entry.supporter_level > 0}
-							<SupporterTag />
-						{/if}
-					</p>
-					<p>{entry.score.toLocaleString()} Pts.</p>
-				</div>
+				{@render rankItem(entry)}
 			{/each}
 		{:else}
 			<div class="empty-leaderboard-box">
@@ -196,10 +166,6 @@
 		width: 100%;
 		flex-direction: column;
 		border-radius: var(--content-margin);
-	}
-
-	.ranking-display-scroll-short {
-		max-height: 165px;
 	}
 
 	.rank-item {
@@ -253,6 +219,7 @@
 		box-shadow: var(--box-shadow);
 		padding: var(--box-margin);
 		flex-wrap: wrap;
+		margin-bottom: var(--layout-margin);
 	}
 
 	.friends-not-played-container button {
@@ -260,7 +227,11 @@
 		flex-grow: 1;
 	}
 
-	:global(.no-margin-top) {
-		margin-top: 0 !important;
+	.line {
+		min-height: 2px;
+		background-color: var(--line-color);
+		width: 100%;
+		border-radius: var(--content-margin);
+		margin-block: var(--content-margin);
 	}
 </style>

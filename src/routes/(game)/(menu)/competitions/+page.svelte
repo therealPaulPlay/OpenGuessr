@@ -930,8 +930,8 @@
 	}
 
 	.yesterday-leaderboard-box {
-		max-height: 320px;
-		height: 320px;
+		max-height: 330px;
+		height: 330px;
 		overflow-y: auto;
 		scrollbar-width: none;
 		flex-grow: 8;
