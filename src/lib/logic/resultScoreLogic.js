@@ -57,7 +57,7 @@ async function calculateXPGain(distance, map, supporterLevelParam) {
     if (distance < 0.025) distance = 0; // Treat distances < 25m as 0 to be more friendly with 5ks
 
     // If the map is big enough to encompass many countries, calculate the country streak
-    const streakMultiplier = (get(mapBounds).diameter > 250 && get(singleplayer) && get(isAuthenticated) && map !== "Country Guessr") ? await streakCalculation() : 1;
+    const streakMultiplier = (get(isAuthenticated) && get(mapBounds).diameter > 250 && get(singleplayer) && map !== "Country Guessr") ? await streakCalculation() : 1;
 
     if (map == "Country Guessr") returnXP = checkIfGuessWasCorrect() ? 1000 : 0;
     else returnXP = Math.round(5000 * ((calculateExponentialModifier(get(mapBounds).diameter)) ** distance) * streakMultiplier);
@@ -128,10 +128,14 @@ export async function loadResultScreenXP(distance) {
     // Apply XP visually and server-wise ----------------------------------
     earnedExperience.set(earnedBasicXP || 0);
 
-    if (earnedXP > 0 && get(isAuthenticated)) addUserXP(earnedXP); // Save XP to database
-    if (earnedBasicXP > 50 && get(isAuthenticated)) setTimeout(playScoreincreaseSound, 150);
+    // Save XP to database (+ play sound)
+    if (get(isAuthenticated)) {
+        if (earnedXP > 0) addUserXP(earnedXP);
+        if (earnedBasicXP > 50) setTimeout(playScoreincreaseSound, 150);
+    }
 
-    if (supporterMultiplier > 1 && earnedXP > earnedBasicXP) { // check if multiplier is greater than 1 + if it would actually make a difference
+    // Check if multiplier is greater than 1 & if it would actually make a score difference after rounding
+    if (supporterMultiplier > 1 && earnedXP > earnedBasicXP) {
         supporterXpBoostAnimation(supporterMultiplier);
         animateSupporterBoostTimeout = setTimeout(() => {
             earnedExperience.set(earnedXP || 0);
