@@ -7,7 +7,7 @@
 	import { loadCompetition } from "$lib/logic/competitionLogic";
 	import { isAuthenticated } from "$lib/stores/accountStore";
 	import { goto, afterNavigate } from "$app/navigation";
-	import { Plus, Search, Timer, UserRoundGroup } from "@lucide/svelte";
+	import { Plus, Search, Timer, UserRoundGroup, UsersRound } from "@lucide/svelte";
 	import { onMount } from "svelte";
 	import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
 	import { restrictionNames } from "$lib/stores/context-specific/restrictionStore";
@@ -433,13 +433,16 @@
 								<CompetitionResultLeaderboard competitionId={entry.id} inPage={true} />
 							</div>
 							<div class="yesterday-player-number">
-								<div id="large" style:opacity="0.5">
+								<div style:opacity="0.5" style:display="flex">
 									<UserRoundGroup strokeWidth={0.75} size={100} />
 								</div>
-								<div id="small" style:opacity="0.5">
-									<UserRoundGroup strokeWidth={2} />
-								</div>
 								<p style:opacity="0.5">{entry.playercount} plays</p>
+							</div>
+							<div class="yesterday-player-tab">
+								<p style:opacity="0.75">
+									<UsersRound strokeWidth={2.25} size={20} style="margin-bottom: -2px; margin-right: 2px;" />
+									{entry.playercount} plays
+								</p>
 							</div>
 						</div>
 					</Collapsible>
@@ -960,33 +963,32 @@
 		color: white;
 	}
 
-	.yesterday-player-number #large {
-		display: flex;
-	}
-
-	.yesterday-player-number #small {
+	.yesterday-player-tab {
 		display: none;
+		border-radius: var(--box-margin);
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+		align-self: flex-start;
+		margin-left: var(--layout-margin);
+		background-color: var(--box-color);
+		box-shadow: var(--box-shadow);
+		padding: var(--panel-margin);
+		padding-top: var(--content-margin);
+		padding-bottom: var(--content-margin);
+		text-wrap: nowrap;
 	}
 
 	@container daily-expired (max-width: 650px) {
 		.yesterday-item {
 			flex-direction: column-reverse;
+			gap: 0;
 		}
 
 		.yesterday-player-number {
-			padding-block: var(--box-margin);
-			flex-direction: row;
-			gap: var(--box-margin);
-			justify-content: start;
-			flex-basis: 0;
-			max-width: fit-content;
-		}
-
-		.yesterday-player-number #large {
 			display: none;
 		}
 
-		.yesterday-player-number #small {
+		.yesterday-player-tab {
 			display: flex;
 		}
 	}
