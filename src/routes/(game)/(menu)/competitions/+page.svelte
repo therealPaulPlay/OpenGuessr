@@ -436,7 +436,7 @@
 								<div id="large" style:opacity="0.5">
 									<UserRoundGroup strokeWidth={0.75} size={100} />
 								</div>
-								<div id="small" style:opacity="0.5" style:margin-left="var(--content-margin)">
+								<div id="small" style:opacity="0.5">
 									<UserRoundGroup strokeWidth={2} />
 								</div>
 								<p style:opacity="0.5">{entry.playercount} plays</p>
@@ -954,7 +954,7 @@
 		background-color: var(--box-color);
 		box-shadow: var(--box-shadow);
 		border-radius: var(--box-margin);
-		padding: var(--box-margin);
+		padding: var(--layout-margin);
 		padding-block: calc(var(--box-margin) + var(--layout-margin));
 		flex-grow: 1;
 		color: white;
@@ -979,6 +979,7 @@
 			gap: var(--box-margin);
 			justify-content: start;
 			flex-basis: 0;
+			max-width: fit-content;
 		}
 
 		.yesterday-player-number #large {
