@@ -21,7 +21,7 @@
 	import { tweened } from "svelte/motion";
 	import { cubicOut } from "svelte/easing";
 	import ResultScreenSlideup from "./ResultScreenSlideup.svelte";
-	import ResultFullscreenMessage from "./ResultFullscreenCelebration.svelte";
+	import ResultFullscreenCelebration from "./ResultFullscreenCelebration.svelte";
 	import { CircleUser, Flame, MapPinned, RulerDimensionLine } from "@lucide/svelte";
 	import { Confetti } from "svelte-confetti";
 	import { tooltip } from "openguessr-ui";
@@ -174,7 +174,7 @@
 {/if}
 
 {#if $resultScreenEnabled}
-	<ResultFullscreenMessage />
+	<ResultFullscreenCelebration />
 	<ResultScreenSlideup />
 {/if}
 
