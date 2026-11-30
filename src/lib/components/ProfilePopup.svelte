@@ -645,9 +645,10 @@
 	.profile-about {
 		resize: none;
 		width: 100%;
-		min-height: 90px;
+		min-height: 80px;
 		color: white;
-		padding: var(--layout-margin);
+		padding: var(--box-margin);
+		padding-inline: var(--layout-margin);
 		scrollbar-width: none;
 	}
 
