@@ -346,7 +346,7 @@
 		<h2>Press kit</h2>
 		<ul>
 			<li><a href="/img/openguessr.svg" target="_blank">Logo</a></li>
-			<li><a href="/img/android-chrome-512x512.png" target="_blank">Icon</a></li>
+			<li><a href="/img/favicon.svg" target="_blank">Icon</a></li>
 		</ul>
 	</section>
 

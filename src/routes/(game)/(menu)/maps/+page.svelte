@@ -160,8 +160,8 @@
 				const data = await response.json();
 				if (!fav) errorMessageShown = false;
 
-				if (index != null) currentFetchIndex = index;
-				if (data.communityMaps.length == 50 && !fav) showLoadMore = true;
+				if (index != null) currentFetchIndex = index + data.communityMaps.length; // Move index/cursor to current index plus amount of new maps received
+				if (data.hasMore && !fav) showLoadMore = true;
 
 				// Populate UI maps arrays
 				if (!fav) loadedCommunityMaps = [...loadedCommunityMaps, ...data.communityMaps.filter((map) => !map.favourite)];
@@ -220,7 +220,7 @@
 
 	function startSearch() {
 		resetFilters();
-		filterSearchQuery = searchInputValue?.toLowerCase() || "";
+		filterSearchQuery = searchInputValue?.toLowerCase() ?? "";
 		selectedCategoryIndex = 0;
 		loadCommunityMaps(0);
 	}
@@ -601,7 +601,7 @@
 				loadMore={true}
 				onclick={() => {
 					playSound("basic_button");
-					loadCommunityMaps(currentFetchIndex + 50);
+					loadCommunityMaps(currentFetchIndex);
 				}}
 			>
 				<Plus strokeWidth={2.25} size={20} style="margin-bottom: -3px;" />

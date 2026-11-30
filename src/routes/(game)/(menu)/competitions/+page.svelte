@@ -7,7 +7,7 @@
 	import { loadCompetition } from "$lib/logic/competitionLogic";
 	import { isAuthenticated } from "$lib/stores/accountStore";
 	import { goto, afterNavigate } from "$app/navigation";
-	import { Plus, Search, Timer, UserRoundGroup } from "@lucide/svelte";
+	import { Plus, Search, Timer, UserRoundGroup, UsersRound } from "@lucide/svelte";
 	import { onMount } from "svelte";
 	import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
 	import { restrictionNames } from "$lib/stores/context-specific/restrictionStore";
@@ -143,9 +143,15 @@
 			if (!expired) loadMoreActive = false;
 			if (expired) loadMoreExpired = false;
 
+			// Set error text to loading
+			if (daily) dailyCompetitionError = "Loading...";
+			if (!daily && !expired && notExpiredIndex == 0) activeCompetitionError = "Loading...";
+			if (!daily && expired && expiredIndex == 0) expiredCompetitionsError = "Loading...";
+
 			const {
 				error,
 				competitions,
+				hasMore,
 				streakDays,
 				streak: streakResponse,
 			} = await getCompetitions({
@@ -176,12 +182,9 @@
 				}
 
 				if (competitions?.length > 0) noContentLoaded = false;
-				let maxAmountLoaded = competitions.length === 10;
-
 				if (!daily) {
-					// Max amount means more are usually available
-					if (expired) loadMoreExpired = maxAmountLoaded;
-					else loadMoreActive = maxAmountLoaded;
+					if (expired) loadMoreExpired = hasMore;
+					else loadMoreActive = hasMore;
 				}
 
 				if (search && noContentLoaded && notExpiredIndex == 0) activeCompetitionError = "Search returned no results.";
@@ -202,21 +205,22 @@
 	// Initial Load
 	onMount(() => {
 		getCompetitionsFromServer(false, false, true); // get daily comp
-		getCompetitionsFromServer(false); // get initial 10 active comps
-		getCompetitionsFromServer(true); // get initial 10 expired comps
+		getCompetitionsFromServer(false); // get initial active comps
+		getCompetitionsFromServer(true); // get initial expired comps
 	});
 
 	// Search Competitions -------------------------------------------------------------------------------------------------
 	let searchQuery = $state();
+	let currentSearchQuery = "";
 
 	function startSearch() {
 		expiredTabsSelection = "All";
-		let query = searchQuery?.toLowerCase();
+		currentSearchQuery = searchQuery?.toLowerCase();
 		activeCompetitionsData = [];
-		if (hideEntered) hideEntered = false;
-		notExpiredIndex = 0; // reset index if starting new search
+		hideEntered = false;
+		notExpiredIndex = 0; // Reset index if starting new search
 
-		getCompetitionsFromServer(false, query);
+		getCompetitionsFromServer(false, currentSearchQuery);
 	}
 
 	// Daily competition streak -------------------------------------------
@@ -433,13 +437,16 @@
 								<CompetitionResultLeaderboard competitionId={entry.id} inPage={true} />
 							</div>
 							<div class="yesterday-player-number">
-								<div id="large" style:opacity="0.5">
+								<div style:opacity="0.5" style:display="flex">
 									<UserRoundGroup strokeWidth={0.75} size={100} />
 								</div>
-								<div id="small" style:opacity="0.5">
-									<UserRoundGroup strokeWidth={2} />
-								</div>
 								<p style:opacity="0.5">{entry.playercount} plays</p>
+							</div>
+							<div class="yesterday-player-tab">
+								<p style:opacity="0.75">
+									<UsersRound strokeWidth={2.25} size={20} style="margin-bottom: -2px; margin-right: 2px;" />
+									{entry.playercount} plays
+								</p>
 							</div>
 						</div>
 					</Collapsible>
@@ -472,7 +479,7 @@
 				onchange={(_, selectionIndex) => {
 					playSound("basic_button");
 					activeCompetitionsData = []; // Reset loaded data
-					searchQuery = ""; // Reset search query
+					currentSearchQuery = ""; // Reset current search query
 					hideEntered = Boolean(selectionIndex); // 0 = false, 1 = true
 					notExpiredIndex = 0;
 					getCompetitionsFromServer(false, false, false, hideEntered);
@@ -530,7 +537,7 @@
 		{#if loadMoreActive}
 			{@render showMoreButton(() => {
 				playSound("basic_button");
-				getCompetitionsFromServer(false, false, false, hideEntered);
+				getCompetitionsFromServer(false, currentSearchQuery, false, hideEntered);
 			})}
 		{/if}
 	</div>
@@ -960,33 +967,32 @@
 		color: white;
 	}
 
-	.yesterday-player-number #large {
-		display: flex;
-	}
-
-	.yesterday-player-number #small {
+	.yesterday-player-tab {
 		display: none;
+		border-radius: var(--box-margin);
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+		align-self: flex-start;
+		margin-left: var(--layout-margin);
+		background-color: var(--box-color);
+		box-shadow: var(--box-shadow);
+		padding: var(--panel-margin);
+		padding-top: var(--content-margin);
+		padding-bottom: var(--content-margin);
+		text-wrap: nowrap;
 	}
 
 	@container daily-expired (max-width: 650px) {
 		.yesterday-item {
 			flex-direction: column-reverse;
+			gap: 0;
 		}
 
 		.yesterday-player-number {
-			padding-block: var(--box-margin);
-			flex-direction: row;
-			gap: var(--box-margin);
-			justify-content: start;
-			flex-basis: 0;
-			max-width: fit-content;
-		}
-
-		.yesterday-player-number #large {
 			display: none;
 		}
 
-		.yesterday-player-number #small {
+		.yesterday-player-tab {
 			display: flex;
 		}
 	}

@@ -34,7 +34,7 @@ export async function getCompetitions({ expired = false, search = "", daily = fa
         if (response.ok) {
             try {
                 const data = await response.json();
-                return { competitions: data.competitions, streakDays: data.streakDays, streak: data.streak };
+                return { competitions: data.competitions, hasMore: data.hasMore ?? false, streakDays: data.streakDays, streak: data.streak };
             } catch (error) {
                 console.error("Error parsing successful competition response:", error);
                 return { error: "Failed to parse successful response." };
