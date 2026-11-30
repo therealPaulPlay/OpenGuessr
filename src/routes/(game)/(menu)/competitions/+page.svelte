@@ -143,9 +143,15 @@
 			if (!expired) loadMoreActive = false;
 			if (expired) loadMoreExpired = false;
 
+			// Set error text to loading
+			if (daily) dailyCompetitionError = "Loading...";
+			if (!daily && !expired && notExpiredIndex == 0) activeCompetitionError = "Loading...";
+			if (!daily && expired && expiredIndex == 0) expiredCompetitionsError = "Loading...";
+
 			const {
 				error,
 				competitions,
+				hasMore,
 				streakDays,
 				streak: streakResponse,
 			} = await getCompetitions({
@@ -176,12 +182,9 @@
 				}
 
 				if (competitions?.length > 0) noContentLoaded = false;
-				let maxAmountLoaded = competitions.length === 10;
-
 				if (!daily) {
-					// Max amount means more are usually available
-					if (expired) loadMoreExpired = maxAmountLoaded;
-					else loadMoreActive = maxAmountLoaded;
+					if (expired) loadMoreExpired = hasMore;
+					else loadMoreActive = hasMore;
 				}
 
 				if (search && noContentLoaded && notExpiredIndex == 0) activeCompetitionError = "Search returned no results.";
@@ -202,21 +205,22 @@
 	// Initial Load
 	onMount(() => {
 		getCompetitionsFromServer(false, false, true); // get daily comp
-		getCompetitionsFromServer(false); // get initial 10 active comps
-		getCompetitionsFromServer(true); // get initial 10 expired comps
+		getCompetitionsFromServer(false); // get initial active comps
+		getCompetitionsFromServer(true); // get initial expired comps
 	});
 
 	// Search Competitions -------------------------------------------------------------------------------------------------
 	let searchQuery = $state();
+	let currentSearchQuery = "";
 
 	function startSearch() {
 		expiredTabsSelection = "All";
-		let query = searchQuery?.toLowerCase();
+		currentSearchQuery = searchQuery?.toLowerCase();
 		activeCompetitionsData = [];
-		if (hideEntered) hideEntered = false;
-		notExpiredIndex = 0; // reset index if starting new search
+		hideEntered = false;
+		notExpiredIndex = 0; // Reset index if starting new search
 
-		getCompetitionsFromServer(false, query);
+		getCompetitionsFromServer(false, currentSearchQuery);
 	}
 
 	// Daily competition streak -------------------------------------------
@@ -475,7 +479,7 @@
 				onchange={(_, selectionIndex) => {
 					playSound("basic_button");
 					activeCompetitionsData = []; // Reset loaded data
-					searchQuery = ""; // Reset search query
+					currentSearchQuery = ""; // Reset current search query
 					hideEntered = Boolean(selectionIndex); // 0 = false, 1 = true
 					notExpiredIndex = 0;
 					getCompetitionsFromServer(false, false, false, hideEntered);
@@ -533,7 +537,7 @@
 		{#if loadMoreActive}
 			{@render showMoreButton(() => {
 				playSound("basic_button");
-				getCompetitionsFromServer(false, false, false, hideEntered);
+				getCompetitionsFromServer(false, currentSearchQuery, false, hideEntered);
 			})}
 		{/if}
 	</div>
