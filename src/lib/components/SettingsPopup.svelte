@@ -93,7 +93,7 @@
 	];
 	try {
 		for (let i = 1; i <= 120; i++) {
-			timerValues.push({ slider: i + 1, actual: i, text: `${i} Seconds` });
+			timerValues.push({ slider: i + 1, actual: i, text: `${i} seconds` });
 		}
 	} catch (error) {
 		console.error("Error filling up timer value array:", error);
@@ -160,8 +160,8 @@
 		<TitleSeparator text="Singleplayer" noMargin={true} />
 		<div class="settings-box settings-box-flex" class:box-disabled={!$singleplayer}>
 			<div class="timer-text-box bright-soft">
-				<Timer />
-				<p id="timer-slider-text" contenteditable="false">{timerSliderText}</p>
+				<Timer style="opacity: 0.5;" />
+				<p style:font-variant-numeric="tabular-nums" contenteditable="false">{timerSliderText}</p>
 			</div>
 			<div class="timer-controls-wrapper">
 				<button class="arrow-button standard-button bright" onclick={() => adjustTimer(false)}>
@@ -307,7 +307,7 @@
 		padding: var(--content-margin);
 		padding-inline: var(--box-margin);
 		border-radius: var(--content-margin);
-		min-width: 145px;
+		min-width: 148px;
 		text-align: center;
 	}
 

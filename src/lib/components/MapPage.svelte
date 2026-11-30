@@ -379,7 +379,7 @@
 		/>
 	{/if}
 	<!-- Author name and Like -->
-	<div class="header-container">
+	<div class="header-container map-title-container">
 		<div class="name-container">
 			<h1 class="header map-title">{map?.name || "..."}</h1>
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -645,6 +645,8 @@
 		align-items: center;
 		padding-inline: var(--box-margin);
 		margin-bottom: var(--layout-spacer);
+		container-name: main-container;
+		container-type: inline-size;
 	}
 
 	.map-title {
@@ -711,8 +713,7 @@
 		width: 100%;
 		overflow-x: hidden;
 		overflow-y: auto;
-		padding: var(--content-margin);
-		padding-inline: var(--box-margin);
+		padding-inline: var(--content-margin);
 		opacity: 0.5;
 		scrollbar-width: none;
 	}
@@ -751,7 +752,7 @@
 		box-shadow: var(--panel-shadow);
 		border-radius: var(--layout-margin);
 		display: flex;
-		padding: var(--box-margin);
+		padding: var(--layout-margin);
 		flex-grow: 1;
 		height: 225px;
 		flex-basis: 25%;
@@ -802,7 +803,7 @@
 
 	.name-container {
 		display: flex;
-		max-width: 75%;
+		min-width: 0;
 		justify-content: center;
 		flex-direction: column;
 	}
@@ -814,6 +815,7 @@
 		overflow: hidden;
 		width: fit-content;
 		cursor: pointer;
+		max-width: 100%;
 		transition: opacity 250ms ease;
 	}
 
@@ -878,6 +880,18 @@
 		justify-content: center;
 		align-items: center;
 		display: flex;
+	}
+
+	.map-title-container {
+		flex-wrap: nowrap !important;
+		gap: calc(var(--box-margin) + var(--layout-margin));
+	}
+
+	@container main-container (max-width: 600px) {
+		.map-title-container {
+			flex-direction: column !important;
+			align-items: start !important;
+		}
 	}
 
 	@media (max-width: 800px) and (orientation: portrait) {
