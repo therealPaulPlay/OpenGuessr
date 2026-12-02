@@ -38,6 +38,7 @@
 		"playsocketjs": "^6.2.1",
 		"svelte-confetti": "^2.3.2",
 		"svelte-flag-icons": "^2.0.1",
+		"svelte-qrcode": "^1.0.1",
 		"topojson-client": "^3.1.0"
 	}
 }

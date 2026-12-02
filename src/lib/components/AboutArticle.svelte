@@ -236,7 +236,7 @@
 		<h2>Community maps</h2>
 		<p>
 			Thanks to the vibrant community, there are countless high-quality maps. Ones that players love accumulate likes
-			and move up the ranks. You can browse all maps <a href="/maps">here</a>, or check out these examples from the
+			and move up the ranks. You can browse <a href="/maps">all maps</a>, or check out these examples from the
 			spotlight.
 		</p>
 		<div class="map-container">
