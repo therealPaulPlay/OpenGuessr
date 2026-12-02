@@ -18,7 +18,7 @@
 	import { showProfile } from "$lib/utils/showProfile";
 	import { playSound } from "$lib/utils/soundManager";
 	import { get } from "svelte/store";
-	import { fade, slide } from "svelte/transition";
+	import { blur, fade, slide } from "svelte/transition";
 	import { showErrorPopup, showConfirmPopup } from "openguessr-ui";
 	import { Info } from "@lucide/svelte";
 	import { multiplayer } from "$lib/stores/modeStore";
@@ -172,7 +172,11 @@
 					{const teamIndex = getTeamFromClientId(get(socket)?.id)}
 					{let playAnotherRequested = $state(false)}
 					{let preparedCount = $derived($teamMoveClients[teamIndex]?.length)}
-					{let hasTeammate = $derived($multiplayerGroupedSortedPlayers.find((team) => team.teamIndex === teamIndex)?.players?.filter((p) => !p.disconnected).length > 1)}
+					{let hasTeammate = $derived(
+						$multiplayerGroupedSortedPlayers
+							.find((team) => team.teamIndex === teamIndex)
+							?.players?.filter((p) => !p.disconnected).length > 1,
+					)}
 					<div class="overlay-button-container bar-menu">
 						<button
 							class="standard-button overlay-button bright large"
@@ -202,19 +206,19 @@
 {/if}
 
 {#snippet eloDisplay(elo = "Default")}
-	<div class="text-badge">
+	<div class="text-badge" transition:blur>
 		<p>{elo?.toLocaleString()} Elo</p>
 	</div>
 {/snippet}
 
 {#snippet spectatorDisplay()}
-	<div class="text-badge">
+	<div class="text-badge" transition:blur>
 		<p>Spectator</p>
 	</div>
 {/snippet}
 
 {#snippet disconnectedDisplay()}
-	<div class="text-badge">
+	<div class="text-badge" transition:blur>
 		<p>Disconnected</p>
 	</div>
 {/snippet}
@@ -326,6 +330,7 @@
 		padding-inline: calc(var(--layout-margin) + var(--box-margin));
 		text-overflow: ellipsis;
 		text-align: center;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.multiplayer-overlay h1 {
@@ -356,6 +361,7 @@
 		background-color: var(--box-color);
 		border-radius: var(--box-margin);
 		width: 100%;
+		transition: opacity 250ms ease;
 	}
 
 	.your-entry {

@@ -21,6 +21,7 @@
 	import { onDestroy } from "svelte";
 	import { blur, slide } from "svelte/transition";
 	import { multiplayer } from "$lib/stores/modeStore";
+	import HostQrCode from "./HostQrCode.svelte";
 
 	let {
 		showOpenRoom = true,
@@ -69,6 +70,14 @@
 
 	onDestroy(() => {
 		clearInterval(friendsRefreshInterval);
+	});
+
+	// Use regular or Crazy Games link for invitation
+	let inviteLink = $derived.by(() => {
+		if (!$roomCode) return null;
+		return $crazyGames
+			? window.CrazyGames.SDK.game.inviteLink({ join: $roomCode })
+			: page.url.origin + "/?join=" + $roomCode;
 	});
 </script>
 
@@ -134,7 +143,7 @@
 
 <!-- Friend invite display -->
 {#if $loadedFriendsData && $loadedFriendsData.filter((value) => value.online)?.length >= 1}
-	<div id="friends-invite-display" class="multiplayer-host-settings" transition:slide>
+	<div class="multiplayer-host-settings" transition:slide>
 		<div class="room-creation-friends-box of-top of-bottom">
 			<!-- online players will be added here programmatically -->
 			{#each $loadedFriendsData.filter((value) => value.online) as entry}
@@ -158,7 +167,7 @@
 							sendMatchInvite(entry.id);
 						}}
 					>
-						<Send strokeWidth={2.25} size={20} style="margin-bottom: -2px;"/>
+						<Send strokeWidth={2.25} size={20} style="margin-bottom: -2px;" />
 					</button>
 				</div>
 			{/each}
@@ -175,14 +184,7 @@
 		disabled={!$roomCode || $inviteLinksDisabled}
 		onclick={() => {
 			playSound("basic_button");
-			const roomId = get(roomCode);
-
-			// Use regular or Crazy Games link for invitation
-			const link = $crazyGames
-				? window.CrazyGames.SDK.game.inviteLink({ join: roomId })
-				: page.url.origin + "/?join=" + roomId;
-
-			copyShareLink(link);
+			copyShareLink(inviteLink);
 		}}
 	>
 		{#if $mobile}
@@ -217,6 +219,8 @@
 	>
 </div>
 
+<HostQrCode link={inviteLink} />
+
 <style>
 	.multiplayer-host-submit-area {
 		display: flex;
@@ -242,10 +246,6 @@
 		width: 100%;
 	}
 
-	#friends-invite-display {
-		padding: var(--box-margin);
-	}
-
 	.code-display-text {
 		opacity: 0.5;
 		width: 100%;
@@ -268,6 +268,7 @@
 		padding: var(--panel-margin);
 		flex-grow: 1;
 		box-shadow: var(--box-shadow);
+		overflow: hidden;
 	}
 
 	.teams-display {
