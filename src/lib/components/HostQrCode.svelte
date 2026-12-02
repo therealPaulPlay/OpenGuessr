@@ -24,7 +24,7 @@
 			<div class="qr-box">
 				<div role="img">{@html qrSvg}</div>
 			</div>
-			<!-- button for toggling size (large/small) -->
+			<!-- Button for toggling size (large/small) -->
 			<button class="zoom-button" onclick={() => (enlarged = !enlarged)}>
 				{#if enlarged}
 					<Minimize2 size={22} strokeWidth={2.25} style="z-index: 1;" />
