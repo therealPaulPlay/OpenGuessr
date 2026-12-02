@@ -1,12 +1,13 @@
 <script>
 	import { inviteLinksDisabled } from "$lib/stores/context-specific/platformSettingsStore";
 	import { CornerDownRight, Maximize2, Minimize2 } from "@lucide/svelte";
-	import QrCode from "svelte-qrcode";
+	import { renderSVG } from "uqr";
 	import { blur } from "svelte/transition";
 
 	let { link } = $props();
 
 	let enlarged = $state(false);
+	let qrSvg = $derived(link ? renderSVG(link, { border: 0 }) : "");
 </script>
 
 {#if link && !$inviteLinksDisabled}
@@ -21,7 +22,7 @@
 		</div>
 		<aside class="bar-menu qr-container">
 			<div class="qr-box">
-				<QrCode value={link} size={500} padding={null} />
+				<div role="img">{@html qrSvg}</div>
 			</div>
 			<!-- button for toggling size (large/small) -->
 			<button class="zoom-button" onclick={() => (enlarged = !enlarged)}>
@@ -103,7 +104,7 @@
 		opacity: 1;
 	}
 
-	.qr-box :global(img) {
+	.qr-box :global(svg) {
 		width: 100%;
 		height: 100%;
 		display: block;
