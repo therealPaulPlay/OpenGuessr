@@ -11,7 +11,7 @@
 </script>
 
 {#if link && !$inviteLinksDisabled}
-	<div class="qr-outer-container" class:enlarged transition:blur={{ duration: 250 }}>
+	<div class="qr-outer-container safe-margin-bottom" class:enlarged transition:blur={{ duration: 250 }}>
 		<div class="hint">
 			<p>Click to enlarge the QR code</p>
 			<CornerDownRight
