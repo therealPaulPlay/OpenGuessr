@@ -16,7 +16,7 @@
 
 	let leaderboardEntries = $state([]);
 	let friendsEntries = $state([]);
-	let showInvite = $state(false);
+	let notExpired = $state(false);
 
 	async function loadLeaderboardFromServer(id) {
 		try {
@@ -32,7 +32,7 @@
 				leaderboardEntries = data.leaderboard;
 				friendsEntries = data?.friendsLeaderboard || [];
 				leaderboardName = data.name;
-				showInvite = !data.expired;
+				notExpired = !data.expired;
 			} else {
 				let responseData = null;
 
@@ -60,16 +60,12 @@
 		leaderboardEntries = null;
 		friendsEntries = null;
 		leaderboardName = "";
-		showInvite = false;
+		notExpired = false;
 		loadLeaderboardFromServer(competitionId);
 	});
 </script>
 
-{#if !$isAuthenticated && showInvite}
-	<div class="friends-not-played-container">
-		<p class="friends-not-played" style:text-align="center">Sign up to compete with friends!</p>
-	</div>
-{:else if showInvite}
+{#if notExpired && $isAuthenticated}
 	<div class="friends-not-played-container">
 		<p class="friends-not-played">Invite friends to enter this competition.</p>
 		<button
@@ -115,7 +111,7 @@
 	</div>
 {/snippet}
 <div class="ranking-display">
-	<div class="ranking-display-scroll of-top of-bottom" style:max-height={inPage ? "310px" : "410px"}>
+	<div class="ranking-display-scroll of-top of-bottom" style:max-height={inPage ? "310px" : "500px"}>
 		{#if friendsEntries?.length > 0}
 			{#each friendsEntries as entry}
 				{@render rankItem(entry)}
