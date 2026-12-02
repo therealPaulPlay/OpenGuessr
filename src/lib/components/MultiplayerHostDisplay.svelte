@@ -14,7 +14,7 @@
 	import { showNotification, tooltip, showErrorPopup } from "openguessr-ui";
 	import { playSound } from "$lib/utils/soundManager";
 	import { copyShareLink } from "$lib/utils/copyShareLink";
-	import { Eye, Link, Send, Share2 } from "@lucide/svelte";
+	import { Eye, Link, Send, Share2, UsersRound } from "@lucide/svelte";
 	import { submitRoomCode } from "$lib/logic/matchmakingLogic.js";
 	import { page } from "$app/state";
 	import { get } from "svelte/store";
@@ -138,7 +138,12 @@
 			</p>
 		{/each}
 	{/if}
-	<p id="small-join-counter" class="bright-soft">{$participantCount ?? "?"}</p>
+	<p id="small-join-counter" class="bright-soft">
+		<span style:opacity="0.5">
+			<UsersRound strokeWidth={2.25} size={20} style="margin-bottom: -2px; margin-right: 2px;" />
+			{$participantCount ?? "?"}
+		</span>
+	</p>
 </div>
 
 <!-- Friend invite display -->
@@ -279,7 +284,7 @@
 	}
 
 	.player-box-element {
-		width: calc(100% - 85px);
+		width: calc(100% - 120px);
 		text-align: center;
 	}
 
@@ -334,11 +339,10 @@
 		top: var(--content-margin);
 		right: var(--content-margin);
 		padding: var(--content-margin);
+		padding-inline: var(--panel-margin);
 		height: 37px;
-		width: 40px;
 		border-radius: var(--box-margin);
 		text-align: center;
-		color: rgba(255, 255, 255, 0.5);
 		font-size: 22px;
 		text-overflow: ellipsis;
 		overflow: hidden;
