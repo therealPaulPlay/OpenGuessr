@@ -1,10 +1,11 @@
 // Used for map submissions, competition submissions etc.
 
 // Convert streetview links to json file
-export function extractCoordinates(text) {
+export function extractCoordinates(text, { includePanoId = false } = {}) {
     try {
         const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)([^@\s]*)/g;
         const headingRegex = /,(\d+(?:\.\d+)?)h(?=[,/]|$)/; // e.g. 2.85h in @44.42,20.88,3a,75y,2.85h,90t (omitted when the heading is 0), note that t doesn't map to pitch (t is 0-180, pitch is -90-90)
+        const panoramaIdRegex = /!1s([\w-]+)!2e0(?=[!?&/]|$)/; // e.g. data=!3m6!1e1!3m4!1sXta4ugN_QRTIo3XDFLujgw!2e0!7i16384!8i8192, where !2e0 marks official coverage (photospheres use !2e10)
         const coordinates = [];
         const seenCoordinates = new Set();
         let match;
@@ -15,8 +16,13 @@ export function extractCoordinates(text) {
             const coordPair = `${lat},${lon}`;
 
             if (!seenCoordinates.has(coordPair)) {
+                const additionalData = {};
                 const headingMatch = match[3].match(headingRegex);
-                coordinates.push(headingMatch ? [lat, lon, { heading: parseFloat(headingMatch[1]) }] : [lat, lon]);
+                if (headingMatch) additionalData.heading = parseFloat(headingMatch[1]);
+                const panoramaIdMatch = includePanoId && match[3].match(panoramaIdRegex);
+                if (panoramaIdMatch) additionalData.panoramaId = panoramaIdMatch[1];
+
+                coordinates.push(Object.keys(additionalData).length ? [lat, lon, additionalData] : [lat, lon]);
                 seenCoordinates.add(coordPair);
             }
         }
