@@ -36,7 +36,7 @@
 			convertToSeconds(competitionDuration),
 			convertToSeconds(roundLength),
 			competitionDescription,
-			extractCoordinates(locationData),
+			extractCoordinates(locationData, { includePanoId: true }),
 			competitionPrivate,
 		);
 
