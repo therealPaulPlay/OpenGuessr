@@ -9,3 +9,6 @@ export const competitionResultRating = writable(false);
 
 // For streak calendar
 export const dailyStreakDays = writable([]);
+
+// Daily competitions
+export const dailyCompetitions = writable([]);

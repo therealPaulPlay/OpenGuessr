@@ -1,5 +1,5 @@
 import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
-import { dailyStreakDays } from "$lib/stores/context-specific/competitionStore";
+import { dailyStreakDays, dailyCompetitions } from "$lib/stores/context-specific/competitionStore";
 import { get } from "svelte/store";
 
 const competitionsEndpoint = get(apiUrl) + "/competitions";
@@ -34,6 +34,7 @@ export async function getCompetitions({ expired = false, search = "", daily = fa
         if (response.ok) {
             try {
                 const data = await response.json();
+                if (daily) dailyCompetitions.set(data.competitions ?? []);
                 return { competitions: data.competitions, hasMore: data.hasMore ?? false, streakDays: data.streakDays, streak: data.streak };
             } catch (error) {
                 console.error("Error parsing successful competition response:", error);

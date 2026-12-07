@@ -1,5 +1,4 @@
 <script>
-	import { onMount } from "svelte";
 	import SupporterTag from "./SupporterTag.svelte";
 	import { showProfile } from "$lib/utils/showProfile";
 	import { showErrorPopup } from "openguessr-ui";
@@ -12,10 +11,10 @@
 	import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
 	import { fade } from "svelte/transition";
 
-	let { leaderboardName = $bindable(), competitionId, inPage = false } = $props();
+	let { leaderboardName = $bindable(), competitionId, dailyTabs, showInvite = true } = $props();
 
-	let leaderboardEntries = $state([]);
-	let friendsEntries = $state([]);
+	let leaderboardEntries = $state();
+	let friendsEntries = $state();
 	let notExpired = $state(false);
 
 	async function loadLeaderboardFromServer(id) {
@@ -29,8 +28,10 @@
 
 			if (response.ok) {
 				const data = await response.json();
+				if (id !== competitionId) return; // Return if competition ID changed in the meantime
+
 				leaderboardEntries = data.leaderboard;
-				friendsEntries = data?.friendsLeaderboard || [];
+				friendsEntries = data?.friendsLeaderboard ?? [];
 				leaderboardName = data.name;
 				notExpired = !data.expired;
 			} else {
@@ -55,17 +56,15 @@
 		}
 	}
 
-	// Reset state and load leaderboard
-	onMount(() => {
+	// Reset state and load leaderboard (re-run whenever competitionId changes)
+	$effect(() => {
 		leaderboardEntries = null;
 		friendsEntries = null;
-		leaderboardName = "";
-		notExpired = false;
 		loadLeaderboardFromServer(competitionId);
 	});
 </script>
 
-{#if notExpired && $isAuthenticated}
+{#if showInvite && notExpired && $isAuthenticated}
 	<div class="friends-not-played-container">
 		<p class="friends-not-played">Invite friends to enter this competition.</p>
 		<button
@@ -87,12 +86,9 @@
 		</button>
 	</div>
 {/if}
+{@render dailyTabs?.()}
 {#snippet rankItem(entry)}
-	<div
-		class="rank-item"
-		class:rank-you={entry.id == localStorage.getItem("id")}
-		transition:fade|global={{ duration: 150 }}
-	>
+	<div class="rank-item" class:rank-you={entry.id == localStorage.getItem("id")} in:fade|global={{ duration: 150 }}>
 		<p>#{entry.position}</p>
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -111,7 +107,7 @@
 	</div>
 {/snippet}
 <div class="ranking-display">
-	<div class="ranking-display-scroll of-top of-bottom" style:max-height={inPage ? "310px" : "500px"}>
+	<div class="ranking-display-scroll of-top of-bottom">
 		{#if friendsEntries?.length > 0}
 			{#each friendsEntries as entry}
 				{@render rankItem(entry)}
@@ -143,7 +139,7 @@
 	}
 
 	.empty-leaderboard-box {
-		height: 350px;
+		height: 500px;
 		width: 100%;
 		display: flex;
 		align-items: center;
@@ -165,6 +161,7 @@
 		display: flex;
 		scrollbar-width: none;
 		width: 100%;
+		max-height: 500px;
 		flex-direction: column;
 		border-radius: var(--content-margin);
 	}
