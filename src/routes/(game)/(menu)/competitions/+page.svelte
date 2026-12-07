@@ -375,7 +375,7 @@
 
 <div class="competition-container daily-competition-container">
 	<div class="header-container">
-		<h2 class="header">Official</h2>
+		<h2 class="header">Daily</h2>
 	</div>
 	<div class="competition-area competition-area-daily">
 		<!-- daily competitions will be inserted here -->
