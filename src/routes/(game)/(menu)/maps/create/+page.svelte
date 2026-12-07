@@ -86,7 +86,7 @@
 	<title>Create map</title>
 </svelte:head>
 
-<Popup slim={true} bind:open={jsonPopup}>
+<Popup verySlim={true} bind:open={jsonPopup}>
 	<h1 class="popup-title">JSON format</h1>
 	<p>OpenGuessr uses a JSON format to load its locations, an example of which can be seen in the snippet below.</p>
 	<br />

@@ -2,12 +2,12 @@
 	import { showProfile } from "$lib/utils/showProfile";
 	import { playSound } from "$lib/utils/soundManager";
 	import { signupPrompt } from "$lib/utils/signupPrompt";
-	import { showErrorPopup, showConfirmPopup, Tabs, Collapsible, Chip } from "openguessr-ui";
+	import { showErrorPopup, showConfirmPopup, Tabs, Chip } from "openguessr-ui";
 	import { competitionData, dailyStreakDays } from "$lib/stores/context-specific/competitionStore";
 	import { loadCompetition } from "$lib/logic/competitionLogic";
 	import { isAuthenticated } from "$lib/stores/accountStore";
 	import { goto, afterNavigate } from "$app/navigation";
-	import { Plus, Search, Timer, UserRoundGroup, UsersRound } from "@lucide/svelte";
+	import { Plus, Search, Timer } from "@lucide/svelte";
 	import { onMount } from "svelte";
 	import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
 	import { restrictionNames } from "$lib/stores/context-specific/restrictionStore";
@@ -17,7 +17,6 @@
 	import { getCompetitions } from "$lib/utils/getCompetitions";
 	import Tray from "$lib/components/Tray.svelte";
 	import { innerWidth } from "svelte/reactivity/window";
-	import CompetitionResultLeaderboard from "$lib/components/CompetitionResultLeaderboard.svelte";
 
 	const competitionsEndpoint = $apiUrl + "/competitions";
 
@@ -172,7 +171,7 @@
 				// Populate arrays, set messages
 				if (expired) expiredCompetitionData = [...expiredCompetitionData, ...competitions];
 				if (!expired && !daily) activeCompetitionsData = [...activeCompetitionsData, ...competitions];
-				if (!expired && daily) dailyCompetitionData = competitions; // Only one, so no need to concatinate arrays here
+				if (!expired && daily) dailyCompetitionData = competitions; // Never paginated, no need to concatenate arrays here
 				if (!expired && daily) $dailyStreakDays = streakDays ?? [];
 				if (!expired && daily) streakNumber = streakResponse ?? 0;
 
@@ -260,14 +259,8 @@
 	entered,
 	daily,
 )}
-	{const yesterdaysDaily = $derived(expired && daily)}
-	<div
-		class="competition-item competition-fade-in-item"
-		style:border-radius={yesterdaysDaily ? "var(--box-margin)" : ""}
-		style:box-shadow={yesterdaysDaily ? "var(--box-shadow)" : ""}
-		class:daily-competition-item={daily}
-	>
-		{#if !expired && daily}
+	<div class="competition-item competition-fade-in-item" class:daily-competition-item={daily}>
+		{#if daily}
 			<img alt="Mascot with clock" src="/img/mascot_with_clock.png" class="clock-mascot" />
 		{/if}
 		<div>
@@ -426,30 +419,6 @@
 							</div>
 						</div>
 					</div>
-				{:else}
-					<Collapsible
-						title="Yesterday's results"
-						class="competition-fade-in-item daily-expired-collapsible"
-						ontoggle={() => playSound("toggle_button")}
-					>
-						<div class="yesterday-item">
-							<div class="yesterday-leaderboard-box of-top of-bottom">
-								<CompetitionResultLeaderboard competitionId={entry.id} inPage={true} />
-							</div>
-							<div class="yesterday-player-number">
-								<div style:opacity="0.5" style:display="flex">
-									<UserRoundGroup strokeWidth={0.75} size={100} />
-								</div>
-								<p style:opacity="0.5">{entry.playercount} plays</p>
-							</div>
-							<div class="yesterday-player-tab">
-								<p style:opacity="0.75">
-									<UsersRound strokeWidth={2.25} size={20} style="margin-bottom: -2px; margin-right: 2px;" />
-									{entry.playercount} plays
-								</p>
-							</div>
-						</div>
-					</Collapsible>
 				{/if}
 			{/each}
 		{:else}
@@ -625,7 +594,6 @@
 	#competition-area,
 	#expired-competition-area {
 		min-height: 200px;
-		margin-bottom: var(--layout-margin);
 	}
 
 	.competition-description {
@@ -651,12 +619,6 @@
 		display: flex;
 		flex-direction: column;
 		position: relative;
-	}
-
-	:global(.daily-expired-collapsible) {
-		grid-column: 1 / -1;
-		container-name: daily-expired;
-		container-type: inline-size;
 	}
 
 	.label {
@@ -932,68 +894,6 @@
 
 		.clock-mascot {
 			right: 0;
-		}
-	}
-
-	.yesterday-item {
-		display: flex;
-		gap: var(--box-margin);
-	}
-
-	.yesterday-leaderboard-box {
-		max-height: 330px;
-		height: 330px;
-		overflow-y: auto;
-		scrollbar-width: none;
-		flex-grow: 8;
-		flex-basis: 350px;
-		max-width: 100%;
-	}
-
-	.yesterday-player-number {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		flex-direction: column;
-		gap: var(--layout-margin);
-		flex-basis: 275px;
-		max-width: 100%;
-		background-color: var(--box-color);
-		box-shadow: var(--box-shadow);
-		border-radius: var(--box-margin);
-		padding: var(--layout-margin);
-		padding-block: calc(var(--box-margin) + var(--layout-margin));
-		flex-grow: 1;
-		color: white;
-	}
-
-	.yesterday-player-tab {
-		display: none;
-		border-radius: var(--box-margin);
-		border-bottom-left-radius: 0;
-		border-bottom-right-radius: 0;
-		align-self: flex-start;
-		margin-left: var(--layout-margin);
-		background-color: var(--box-color);
-		box-shadow: var(--box-shadow);
-		padding: var(--panel-margin);
-		padding-top: var(--content-margin);
-		padding-bottom: var(--content-margin);
-		text-wrap: nowrap;
-	}
-
-	@container daily-expired (max-width: 650px) {
-		.yesterday-item {
-			flex-direction: column-reverse;
-			gap: 0;
-		}
-
-		.yesterday-player-number {
-			display: none;
-		}
-
-		.yesterday-player-tab {
-			display: flex;
 		}
 	}
 </style>
