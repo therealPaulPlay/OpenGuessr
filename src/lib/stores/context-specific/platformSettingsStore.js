@@ -1,6 +1,7 @@
 // Platform settings, unique to Mobile, Game Platforms like CrazyGames etc.
 import { derived, writable } from "svelte/store";
 import { supporterLevel } from "../accountStore";
+import { browser } from "$app/environment";
 
 // Platforms
 export const crazyGames = writable(false);
@@ -21,3 +22,6 @@ export const preventFullscreen = derived([crazyGames, y8Games, playgama, nativeP
 export const autoAuthenticationDisabled = derived([crazyGames, y8Games, playgama], ([$crazyGames, $y8Games, $playgama]) => $crazyGames || $y8Games || $playgama);
 export const analyticsDisabled = derived([playgama], ([$playgama]) => $playgama);
 export const inviteLinksDisabled = derived([y8Games, playgama], ([$y8Games, $playgama]) => $y8Games || $playgama);
+
+// Mobile-specific
+export const hapticsEnabled = writable((browser && localStorage.getItem("hapticsEnabled") != null) ? localStorage.getItem("hapticsEnabled") === "true" : true); // Default to true

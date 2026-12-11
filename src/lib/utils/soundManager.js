@@ -1,5 +1,7 @@
 import { browser } from "$app/environment";
+import { hapticsEnabled } from "$lib/stores/context-specific/platformSettingsStore";
 import { sounds as uiSounds } from "openguessr-ui";
+import { get } from "svelte/store";
 
 let Howl, Howler;
 
@@ -7,6 +9,7 @@ let Howl, Howler;
 if (browser) import("howler").then((module) => ({ Howl, Howler } = module));
 
 const sounds = {};
+
 let currentVariant = null;
 let sfxVolume = 1.0;
 let musicVolume = 1.0;
@@ -46,7 +49,7 @@ export function setSoundsVolume(volume) {
 export function playSound(fileName, tag) {
     if (!Howl) return;
     const haptic = haptics[fileName];
-    if (haptic) window.Capacitor?.Plugins?.Haptics?.[haptic[0]](haptic[1]).catch(() => { });
+    if (haptic && get(hapticsEnabled)) window.Capacitor?.Plugins?.Haptics?.[haptic[0]](haptic[1]).catch(() => { });
 
     // Some browsers (Safari) like to pause audio sometimes (e.g. when tab goes into bg), ensure it is running
     if (Howler.ctx && Howler.ctx.state !== "running") Howler.ctx.resume();
