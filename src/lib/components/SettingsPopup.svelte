@@ -2,7 +2,7 @@
 	import { Popup, Tabs, TitleSeparator, showConfirmPopup } from "openguessr-ui";
 	import { onMount } from "svelte";
 	import { setSoundsVolume, playSound, setMusicVolume } from "$lib/utils/soundManager";
-	import { preventFullscreen } from "$lib/stores/context-specific/platformSettingsStore";
+	import { hapticsEnabled, mobile, preventFullscreen } from "$lib/stores/context-specific/platformSettingsStore";
 	import { settingsPopup } from "$lib/stores/uiStore";
 	import { InfoIcon, Scan, ChevronLeft, ChevronRight, Timer } from "@lucide/svelte";
 	import { singleplayer } from "$lib/stores/modeStore";
@@ -142,12 +142,15 @@
 		singleplayerNMPZ = Boolean(localStorage.getItem("singleplayerNMPZ"));
 	});
 
-	function setSingleplayerNMPZ(selected) {
+	function setSingleplayerNMPZ(tab) {
 		playSound("basic_button");
-		singleplayerNMPZ = selected === "On";
+		singleplayerNMPZ = tab === "On";
 		localStorage.setItem("singleplayerNMPZ", singleplayerNMPZ ? "true" : "");
 		singleplayerNMPZ ? setRestriction("nmpz") : setRestriction();
 	}
+
+	// Toggle haptics -------------------------------------------------------------
+	let selectedHaptics = $derived($hapticsEnabled ? "On" : "Off");
 </script>
 
 <svelte:document onfullscreenchange={adjustFullscreenButtonText} />
@@ -185,7 +188,7 @@
 		</div>
 		<div class="settings-box settings-box-flex no-flex-wrap" class:box-disabled={!$singleplayer}>
 			<p class="settings-box-flex-title">No Move, Pan or Zoom</p>
-			<Tabs tabs={["On", "Off"]} selected={selectedNMPZ} onchange={(selected) => setSingleplayerNMPZ(selected)}></Tabs>
+			<Tabs tabs={["On", "Off"]} selected={selectedNMPZ} onchange={(tab) => setSingleplayerNMPZ(tab)}></Tabs>
 		</div>
 		<TitleSeparator text="Audio" noMargin={true} />
 		<div class="settings-box">
@@ -259,6 +262,20 @@
 					</span>
 					<span id="fullscreen-text">{fullscreenButtonText}</span>
 				</button>
+			</div>
+		{/if}
+		{#if $mobile}
+			<div class="settings-box settings-box-flex no-flex-wrap">
+				<p class="settings-box-flex-title">Haptics</p>
+				<Tabs
+					tabs={["On", "Off"]}
+					selected={selectedHaptics}
+					onchange={(tab) => {
+						$hapticsEnabled = tab === "On";
+						localStorage.setItem("hapticsEnabled", tab === "On" ? "true" : "");
+						playSound("basic_button"); // After updating the haptics
+					}}
+				></Tabs>
 			</div>
 		{/if}
 	</div>
