@@ -66,6 +66,7 @@
 					startSearch();
 				}
 			}}
+			enterkeyhint="search"
 		/>
 		<button
 			id="start-friend-search"

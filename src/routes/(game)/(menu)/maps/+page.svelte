@@ -577,6 +577,7 @@
 				onkeyup={(event) => {
 					if (event.key === "Enter") startSearch();
 				}}
+				enterkeyhint="search"
 			/>
 			<button
 				id="start-search"
