@@ -109,9 +109,11 @@
 			background-color 250ms ease;
 	}
 
-	.animation-item-box:hover {
-		scale: 1.05;
-		background-color: rgba(255, 255, 255, 0.1);
+	@media (hover: hover) {
+		.animation-item-box:hover {
+			scale: 1.05;
+			background-color: rgba(255, 255, 255, 0.1);
+		}
 	}
 
 	.animation-item-image {

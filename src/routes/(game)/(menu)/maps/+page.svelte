@@ -577,6 +577,7 @@
 				onkeyup={(event) => {
 					if (event.key === "Enter") startSearch();
 				}}
+				enterkeyhint="search"
 			/>
 			<button
 				id="start-search"
@@ -801,8 +802,10 @@
 		height: 39px;
 	}
 
-	.category-button:hover {
-		transform: scale(0.97);
+	@media (hover: hover) {
+		.category-button:hover {
+			transform: scale(0.97);
+		}
 	}
 
 	.selected {

@@ -124,7 +124,12 @@
 		background-color: var(--overlay-color);
 	}
 
-	.zoom-button:hover,
+	@media (hover: hover) {
+		.zoom-button:hover {
+			opacity: 1;
+		}
+	}
+
 	.zoom-button:active {
 		opacity: 1;
 	}

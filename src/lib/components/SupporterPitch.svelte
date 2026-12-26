@@ -53,8 +53,10 @@
 		margin-bottom: var(--layout-margin);
 	}
 
-	.supporter-area:hover {
-		filter: brightness(1.2);
+	@media (hover: hover) {
+		.supporter-area:hover {
+			filter: brightness(1.2);
+		}
 	}
 
 	.supporter-area p {

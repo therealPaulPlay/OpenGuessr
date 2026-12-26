@@ -184,7 +184,13 @@
 		text-shadow: 0 0 10px var(--dark-shadow-color);
 	}
 
-	.subtle-button:hover {
+	@media (hover: hover) {
+		.subtle-button:hover {
+			opacity: 0.25;
+		}
+	}
+
+	.subtle-button:active {
 		opacity: 0.25;
 	}
 

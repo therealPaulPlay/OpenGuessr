@@ -239,7 +239,13 @@
 		overflow: hidden;
 	}
 
-	.opacity-hover:hover {
+	@media (hover: hover) {
+		.opacity-hover:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.opacity-hover:active {
 		opacity: 0.5;
 	}
 

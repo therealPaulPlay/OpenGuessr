@@ -333,7 +333,13 @@
 		text-overflow: ellipsis;
 	}
 
-	.player-name:hover {
+	@media (hover: hover) {
+		.player-name:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.player-name:active {
 		opacity: 0.5;
 	}
 

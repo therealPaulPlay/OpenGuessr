@@ -122,7 +122,13 @@
 			filter 250ms ease;
 	}
 
-	.pin-holder:hover {
+	@media (hover: hover) {
+		.pin-holder:hover {
+			scale: 0.97;
+		}
+	}
+
+	.pin-holder:active {
 		scale: 0.97;
 	}
 

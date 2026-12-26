@@ -22,7 +22,7 @@
 		<img alt="Mascot sitting" src="/img/mascot_wave.png" class="mascot" />
 		<p>Play with Guessy</p>
 		<p style:opacity="0.5 !important">
-			<a href={$discordBotUrl} target="_blank" class="invite-cta">Invite our bot</a> to a Discord server!
+			<a href={$discordBotUrl} target="_blank">Invite our bot</a> to a Discord server!
 		</p>
 		<button
 			class="tooltip-close"
@@ -56,10 +56,6 @@
 		height: 90px;
 		pointer-events: none;
 		user-select: none;
-	}
-
-	.invite-cta:hover {
-		cursor: pointer;
 	}
 
 	@media (max-width: 1600px) {

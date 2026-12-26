@@ -242,7 +242,13 @@
 		text-wrap: nowrap;
 	}
 
-	.player-username:hover {
+	@media (hover: hover) {
+		.player-username:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.player-username:active {
 		opacity: 0.5;
 	}
 </style>

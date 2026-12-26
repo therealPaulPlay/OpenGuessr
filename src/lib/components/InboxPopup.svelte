@@ -96,7 +96,13 @@
 		cursor: pointer;
 	}
 
-	.inbox-item:hover {
+	@media (hover: hover) {
+		.inbox-item:hover {
+			background-color: rgba(255, 255, 255, 0.1);
+		}
+	}
+
+	.inbox-item:active {
 		background-color: rgba(255, 255, 255, 0.1);
 	}
 

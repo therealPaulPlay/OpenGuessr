@@ -167,7 +167,13 @@
 		transition: opacity 250ms ease;
 	}
 
-	.score-name:hover {
+	@media (hover: hover) {
+		.score-name:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.score-name:active {
 		opacity: 0.5;
 	}
 

@@ -356,7 +356,13 @@
 		padding-inline: var(--box-margin);
 	}
 
-	.signup-button:hover {
+	@media (hover: hover) {
+		.signup-button:hover {
+			opacity: 0.25;
+		}
+	}
+
+	.signup-button:active {
 		opacity: 0.25;
 	}
 

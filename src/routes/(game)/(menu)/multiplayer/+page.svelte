@@ -366,12 +366,14 @@
 		height: unset;
 	}
 
-	.friend-item:hover {
-		filter: brightness(70%);
+	@media (hover: hover) {
+		.friend-item:hover {
+			filter: brightness(70%);
+		}
 	}
 
 	.friend-item:active {
-		/* Shrink effect when pressed */
+		filter: brightness(70%);
 		transform: scale(0.95);
 	}
 

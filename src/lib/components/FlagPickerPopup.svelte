@@ -133,7 +133,13 @@
 		justify-content: center;
 	}
 
-	.flag-button:hover {
+	@media (hover: hover) {
+		.flag-button:hover {
+			transform: scale(1.1);
+		}
+	}
+
+	.flag-button:active {
 		transform: scale(1.1);
 	}
 

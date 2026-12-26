@@ -739,7 +739,13 @@
 		cursor: pointer;
 	}
 
-	#privacy-notice *:hover {
+	@media (hover: hover) {
+		#privacy-notice *:hover {
+			opacity: 0.5;
+		}
+	}
+
+	#privacy-notice *:active {
 		opacity: 0.5;
 	}
 
@@ -776,7 +782,13 @@
 		margin-left: calc(var(--box-margin) * -1);
 	}
 
-	.back-to-login:hover {
+	@media (hover: hover) {
+		.back-to-login:hover {
+			opacity: 25%;
+		}
+	}
+
+	.back-to-login:active {
 		opacity: 25%;
 	}
 

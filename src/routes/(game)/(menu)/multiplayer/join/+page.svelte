@@ -151,8 +151,16 @@
 		scrollbar-width: none;
 	}
 
-	.open-room-item:hover {
-		opacity: 1;
+	@media (hover: hover) {
+		.open-room-item:hover {
+			opacity: 1;
+		}
+	}
+
+	@media (hover: none) {
+		.open-room-item {
+			opacity: 1;
+		}
 	}
 
 	.controls-area {

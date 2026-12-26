@@ -547,8 +547,10 @@
 		height: calc(50% - var(--box-margin) / 2);
 	}
 
-	.shop-offer:hover .token-graphic {
-		scale: 1.05;
+	@media (hover: hover) {
+		.shop-offer:hover .token-graphic {
+			scale: 1.05;
+		}
 	}
 
 	.token-offer-title {
@@ -675,8 +677,10 @@
 		mask-image: linear-gradient(to bottom, rgba(255, 255, 255, 1) 50%, rgba(255, 255, 255, 0.6) 100%);
 	}
 
-	.special-offer:hover .special-offer-items {
-		scale: 1.02;
+	@media (hover: hover) {
+		.special-offer:hover .special-offer-items {
+			scale: 1.02;
+		}
 	}
 
 	.common-gradient {

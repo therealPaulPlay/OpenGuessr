@@ -95,7 +95,12 @@
 		backdrop-filter: blur(var(--normal-blur));
 	}
 
-	.resize-handle:hover,
+	@media (hover: hover) {
+		.resize-handle:hover {
+			opacity: 1;
+		}
+	}
+
 	.resize-handle.active {
 		opacity: 1;
 	}
