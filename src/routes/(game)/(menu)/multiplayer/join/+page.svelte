@@ -157,12 +157,6 @@
 		}
 	}
 
-	@media (hover: none) {
-		.open-room-item {
-			opacity: 1;
-		}
-	}
-
 	.controls-area {
 		display: flex;
 		align-items: center;
