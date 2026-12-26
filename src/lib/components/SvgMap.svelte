@@ -487,8 +487,10 @@
 		cursor: pointer;
 	}
 
-	path:hover {
-		color: oklch(var(--p));
+	@media (hover: hover) {
+		path:hover {
+			color: oklch(var(--p));
+		}
 	}
 
 	.feature-path {
@@ -504,7 +506,13 @@
 		filter: brightness(0.75);
 	}
 
-	.point-feature:hover .point-circle {
+	@media (hover: hover) {
+		.point-feature:hover .point-circle {
+			fill: white;
+		}
+	}
+
+	.point-feature:active .point-circle {
 		fill: white;
 	}
 

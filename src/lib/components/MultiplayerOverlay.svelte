@@ -398,7 +398,13 @@
 		scrollbar-width: none;
 	}
 
-	.multiplayer-entry-player-name:hover {
+	@media (hover: hover) {
+		.multiplayer-entry-player-name:hover {
+			opacity: 0.5 !important;
+		}
+	}
+
+	.multiplayer-entry-player-name:active {
 		opacity: 0.5 !important;
 	}
 

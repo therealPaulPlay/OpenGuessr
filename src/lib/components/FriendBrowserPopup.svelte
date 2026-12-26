@@ -214,10 +214,16 @@
 		width: 100%;
 		transition: background-color 250ms ease;
 		background-color: var(--box-color);
+		cursor: pointer;
 	}
 
-	.friend-search-item:hover {
-		cursor: pointer;
+	@media (hover: hover) {
+		.friend-search-item:hover {
+			background-color: rgba(255, 255, 255, 0.1);
+		}
+	}
+
+	.friend-search-item:active {
 		background-color: rgba(255, 255, 255, 0.1);
 	}
 

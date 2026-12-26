@@ -235,7 +235,13 @@
 		flex-direction: column;
 	}
 
-	.conversation-item:hover {
+	@media (hover: hover) {
+		.conversation-item:hover {
+			background-color: rgba(255, 255, 255, 0.1);
+		}
+	}
+
+	.conversation-item:active {
 		background-color: rgba(255, 255, 255, 0.1);
 	}
 
@@ -326,7 +332,13 @@
 		cursor: pointer;
 	}
 
-	.invite-username:hover {
+	@media (hover: hover) {
+		.invite-username:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.invite-username:active {
 		opacity: 0.5;
 	}
 

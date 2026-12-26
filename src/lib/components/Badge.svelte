@@ -147,7 +147,13 @@
 		user-select: none;
 	}
 
-	.badge:hover {
+	@media (hover: hover) {
+		.badge:hover {
+			transform: scale(0.97);
+		}
+	}
+
+	.badge:active {
 		transform: scale(0.97);
 	}
 

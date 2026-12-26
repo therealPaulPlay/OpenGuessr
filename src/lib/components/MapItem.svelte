@@ -212,8 +212,10 @@
 		aspect-ratio: 16/9;
 	}
 
-	.map-item:not(.disabled):hover .play-map-cover {
-		opacity: 1;
+	@media (hover: hover) {
+		.map-item:not(.disabled):hover .play-map-cover {
+			opacity: 1;
+		}
 	}
 
 	.play-map-cover {

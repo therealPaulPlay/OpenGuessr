@@ -819,7 +819,13 @@
 		transition: opacity 250ms ease;
 	}
 
-	.author-text:hover {
+	@media (hover: hover) {
+		.author-text:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.author-text:active {
 		opacity: 0.5;
 	}
 
@@ -827,7 +833,13 @@
 		opacity: 0.5;
 	}
 
-	.author-text-low-opacity:hover {
+	@media (hover: hover) {
+		.author-text-low-opacity:hover {
+			opacity: 0.25;
+		}
+	}
+
+	.author-text-low-opacity:active {
 		opacity: 0.25;
 	}
 

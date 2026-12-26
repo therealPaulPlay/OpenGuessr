@@ -703,7 +703,13 @@
 		width: fit-content;
 	}
 
-	.competition-author:hover {
+	@media (hover: hover) {
+		.competition-author:hover {
+			opacity: 0.25;
+		}
+	}
+
+	.competition-author:active {
 		opacity: 0.25;
 	}
 

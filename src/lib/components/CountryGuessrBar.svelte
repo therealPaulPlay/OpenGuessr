@@ -61,10 +61,6 @@
 		justify-content: center;
 	}
 
-	.country-guessr-holder:hover {
-		transform: scale(0.98);
-	}
-
 	.country-guessr-tag {
 		margin-top: auto;
 		margin-bottom: var(--content-margin);

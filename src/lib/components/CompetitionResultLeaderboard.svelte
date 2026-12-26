@@ -197,7 +197,13 @@
 		mask-image: linear-gradient(to right, transparent, black 0%, black 90%, transparent);
 	}
 
-	.center-entry:hover {
+	@media (hover: hover) {
+		.center-entry:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.center-entry:active {
 		opacity: 0.5;
 	}
 

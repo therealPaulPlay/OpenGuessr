@@ -494,7 +494,13 @@
 		transition: scale 250ms ease;
 	}
 
-	#badge-area:hover {
+	@media (hover: hover) {
+		#badge-area:hover {
+			scale: 0.98;
+		}
+	}
+
+	#badge-area:active {
 		scale: 0.98;
 	}
 
@@ -532,7 +538,13 @@
 		width: 22px;
 	}
 
-	.add-flag-button:hover {
+	@media (hover: hover) {
+		.add-flag-button:hover {
+			opacity: 1;
+		}
+	}
+
+	.add-flag-button:active {
 		opacity: 1;
 	}
 

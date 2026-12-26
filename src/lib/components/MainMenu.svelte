@@ -495,9 +495,21 @@
 		will-change: scale, opacity;
 	}
 
-	:global(#custom-map:not(:hover) .map-play-icon, #custom-map:hover .map-map-icon) {
+	:global(#custom-map .map-play-icon) {
 		scale: 0;
 		opacity: 0;
+	}
+
+	@media (hover: hover) {
+		:global(#custom-map:hover .map-play-icon) {
+			scale: 1;
+			opacity: 1;
+		}
+
+		:global(#custom-map:hover .map-map-icon) {
+			scale: 0;
+			opacity: 0;
+		}
 	}
 
 	.navigation-menu-container {
@@ -589,8 +601,14 @@
 		flex-grow: 0;
 	}
 
-	.link-box:not(:hover) > * {
+	.link-box > * {
 		opacity: 0.5;
+	}
+
+	@media (hover: hover) {
+		.link-box:hover > * {
+			opacity: 1;
+		}
 	}
 
 	.navigation-icon {
@@ -820,7 +838,7 @@
 		}
 	}
 
-	@media (min-width: 550px) {
+	@media (min-width: 550px) and (hover: hover) {
 		:global(.navigation-menu:has(.link-box:hover) .navigation-box:not(.link-box) > *) {
 			opacity: 0.5;
 		}

@@ -307,7 +307,13 @@
 		margin-right: 3px;
 	}
 
-	.alias-button:hover {
+	@media (hover: hover) {
+		.alias-button:hover {
+			opacity: 0.25;
+		}
+	}
+
+	.alias-button:active {
 		opacity: 0.25;
 	}
 
@@ -504,7 +510,13 @@
 		transition: opacity 250ms ease;
 	}
 
-	.reaction-pick:hover {
+	@media (hover: hover) {
+		.reaction-pick:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.reaction-pick:active {
 		opacity: 0.5;
 	}
 </style>

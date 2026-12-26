@@ -71,11 +71,14 @@
 		overflow: hidden;
 	}
 
-	.map-item:hover {
-		filter: brightness(0.7);
+	@media (hover: hover) {
+		.map-item:hover {
+			filter: brightness(0.7);
+		}
 	}
 
 	.map-item:active {
+		filter: brightness(0.7);
 		scale: 0.95;
 	}
 
@@ -88,7 +91,13 @@
 		text-wrap: nowrap;
 	}
 
-	.author-name:hover {
+	@media (hover: hover) {
+		.author-name:hover {
+			opacity: 0.25;
+		}
+	}
+
+	.author-name:active {
 		opacity: 0.25;
 	}
 

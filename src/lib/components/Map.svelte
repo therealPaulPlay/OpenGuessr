@@ -179,7 +179,13 @@
 		transition: background-color 250ms ease;
 	}
 
-	:global(.leaflet-control-layers-selector[type="radio"]:hover) {
+	@media (hover: hover) {
+		:global(.leaflet-control-layers-selector[type="radio"]:hover) {
+			background-color: var(--box-color-dark);
+		}
+	}
+
+	:global(.leaflet-control-layers-selector[type="radio"]:active) {
 		background-color: var(--box-color-dark);
 	}
 

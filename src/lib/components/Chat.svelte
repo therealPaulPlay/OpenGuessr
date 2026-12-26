@@ -146,7 +146,13 @@
 		transition: opacity 250ms ease;
 	}
 
-	.username-clickable:hover {
+	@media (hover: hover) {
+		.username-clickable:hover {
+			opacity: 0.5 !important;
+		}
+	}
+
+	.username-clickable:active {
 		opacity: 0.5 !important;
 	}
 </style>

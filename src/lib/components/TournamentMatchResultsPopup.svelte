@@ -62,7 +62,13 @@
 		max-width: 80%;
 	}
 
-	.hover-text:hover {
+	@media (hover: hover) {
+		.hover-text:hover {
+			opacity: 50%;
+		}
+	}
+
+	.hover-text:active {
 		opacity: 50%;
 	}
 </style>

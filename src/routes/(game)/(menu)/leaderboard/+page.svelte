@@ -496,7 +496,13 @@
 		mask-image: linear-gradient(to right, transparent, black 0%, black 90%, transparent);
 	}
 
-	.middle:hover {
+	@media (hover: hover) {
+		.middle:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.middle:active {
 		opacity: 0.5;
 	}
 
@@ -665,7 +671,13 @@
 		max-width: 90%;
 	}
 
-	.podium-item .name:hover {
+	@media (hover: hover) {
+		.podium-item .name:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.podium-item .name:active {
 		opacity: 0.5;
 	}
 

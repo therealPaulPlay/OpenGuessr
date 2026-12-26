@@ -477,7 +477,13 @@
 		transition: opacity 250ms ease;
 	}
 
-	.invite-name:hover {
+	@media (hover: hover) {
+		.invite-name:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.invite-name:active {
 		opacity: 0.5;
 	}
 
@@ -514,7 +520,13 @@
 		transition: opacity 250ms ease;
 	}
 
-	.system-note-name:hover {
+	@media (hover: hover) {
+		.system-note-name:hover {
+			opacity: 0.5;
+		}
+	}
+
+	.system-note-name:active {
 		opacity: 0.5;
 	}
 
