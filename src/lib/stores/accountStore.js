@@ -10,6 +10,7 @@ export const experience = writable(0);
 export const supporterLevel = writable(0);
 export const username = writable(null);
 export const elo = writable(1000);
+export const accountCreatedAt = writable(new Date());
 
 // State
 export const accountDataLoaded = writable(false);

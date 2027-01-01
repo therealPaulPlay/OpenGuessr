@@ -1,7 +1,7 @@
 <script>
 	import { selectedTournament, tournamentMatchResultsIndex } from "$lib/stores/context-specific/tournamentStore";
 	import { tournamentInfoPopup, tournamentMatchResultsPopup } from "$lib/stores/uiStore";
-	import { CalendarPlus, Info, Medal } from "@lucide/svelte";
+	import { BadgeCheck, BadgeExclamationPoint, BadgeQuestionMark, CalendarPlus, Info, Medal } from "@lucide/svelte";
 	import { Popup, TitleSeparator, showErrorPopup, InfoBanner } from "openguessr-ui";
 	import { showProfile } from "$lib/utils/showProfile";
 	import { playSound } from "$lib/utils/soundManager";
@@ -11,7 +11,7 @@
 	import { get } from "svelte/store";
 	import { apiUrl } from "$lib/stores/context-specific/apiConfigStore";
 	import { fetchTournaments } from "$lib/utils/fetchTournaments";
-	import { isAuthenticated } from "$lib/stores/accountStore";
+	import { accountCreatedAt, elo, isAuthenticated } from "$lib/stores/accountStore";
 	import { signupPrompt } from "$lib/utils/signupPrompt";
 
 	let readableDate = $derived.by(() => {
@@ -51,7 +51,11 @@
 			}
 		} catch (error) {
 			console.error("Failed to enter tournament:", error);
-			showErrorPopup("Failed to enter tournament", "An error occurred attempting to enter the tournament.", error.message);
+			showErrorPopup(
+				"Failed to enter tournament",
+				"An error occurred attempting to enter the tournament.",
+				error.message,
+			);
 		}
 	}
 
@@ -84,8 +88,14 @@
 </script>
 
 <Popup bind:open={$tournamentInfoPopup} slim={true}>
-	<div class="popup-title">
+	{const eloMinimum = 1100}
+	<!-- TODO: Creator of tournament should always be eligible -->
+	{const meetsElo = $derived($elo >= eloMinimum)}
+	{const meetsAge = $derived($accountCreatedAt - new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) <= 0)}
+	{const isEligible = $derived(meetsElo && meetsAge)}
+	<div class="popup-title tournament-title">
 		<h1>{$selectedTournament?.name || "Default title"}</h1>
+		<h3 class="author">by {$selectedTournament?.author || "Default"}</h3>
 	</div>
 	<div class="info-area">
 		<div class="info-field">
@@ -98,7 +108,10 @@
 		</div>
 		<div class="info-field">
 			<p class="info-title">Prize</p>
-			<p>{$selectedTournament?.prize}</p>
+			<p>
+				{$selectedTournament?.prize?.toLocaleString()}
+				<img class="token-icon-white" alt="token" src="/img/token_icon_white.png" />
+			</p>
 		</div>
 		<div class="info-field">
 			<p class="info-title">Map</p>
@@ -113,12 +126,9 @@
 		</div>
 	</div>
 	<TitleSeparator text="Matches" class="tournament-divider-margin" />
-	<InfoBanner
-		text="Tournaments consist of multiple matches, with the top half of players advancing each round until a grand finale determines the winner."
-	/>
-	<div class="match-box">
-		<div class="match-box-scroll of-top of-bottom of-length-2">
-			{#if $selectedTournament?.matches?.length}
+	{#if $selectedTournament?.matches?.length}
+		<div class="match-box">
+			<div class="match-box-scroll of-top of-bottom of-length-2">
 				{#each $selectedTournament?.matches, index}
 					<div class="match-entry" transition:slide={{ axis: "y" }}>
 						<p>Match {index + 1}</p>
@@ -134,11 +144,13 @@
 						</button>
 					</div>
 				{/each}
-			{:else}
-				<p class="nothing-text">No matches to display.</p>
-			{/if}
+			</div>
 		</div>
-	</div>
+	{:else}
+		<InfoBanner
+			text="Tournaments consist of multiple matches, with the top half of players advancing each round until a grand finale determines the winner."
+		/>
+	{/if}
 	{#if $selectedTournament?.winner?.name}
 		<div transition:slide={{ axis: "y" }} style:width="100%">
 			<TitleSeparator text="Final result" class="tournament-divider-margin" />
@@ -158,11 +170,38 @@
 	{/if}
 	{#if $selectedTournament?.status == "starting" || $selectedTournament?.status == "upcoming"}
 		<TitleSeparator text="Account requirements" class="tournament-divider-margin" />
-		<InfoBanner text={`You need to have at least ${(1100).toLocaleString()} Elo and an account older than 1 week.`} />
+		<div class="eligibility-box">
+			<div>
+				<p>{!$isAuthenticated ? "Not signed in" : isEligible ? "Eligible to enter" : "Not eligible to enter"}</p>
+				{#if $isAuthenticated}
+					{#if !isEligible}
+						<p style:opacity="0.5">
+							{meetsAge
+								? `You need at least ${eloMinimum.toLocaleString()} Elo to enter.`
+								: meetsElo
+									? "You need an account older than one week to enter."
+									: `You need at least ${eloMinimum.toLocaleString()} Elo and an account older than one week.`}
+						</p>
+					{:else}
+						<p style:opacity="0.5">Your account meets all requirements.</p>
+					{/if}
+				{:else}
+					<p style:opacity="0.5">Sign in to check if you're eligible to enter.</p>
+				{/if}
+			</div>
+			{#if !isEligible && $isAuthenticated}
+				<BadgeExclamationPoint class="eligibility-icon" size="50" strokeWidth="1.5" />
+			{:else if $isAuthenticated}
+				<BadgeCheck class="eligibility-icon" size="50" strokeWidth="1.5" />
+			{:else}
+				<BadgeQuestionMark class="eligibility-icon" size="50" strokeWidth="1.5" />
+			{/if}
+		</div>
 	{/if}
 	{#if $selectedTournament?.status == "starting"}
 		<button
 			class="standard-button popup-bottom-button large"
+			disabled={$isAuthenticated && !isEligible}
 			onclick={async () => {
 				playSound("basic_button");
 				const action = async () => {
@@ -181,7 +220,7 @@
 	{:else if $selectedTournament?.status == "upcoming"}
 		<button
 			class="standard-button popup-bottom-button large bright"
-			disabled={$selectedTournament?.saved}
+			disabled={$selectedTournament?.saved || !isEligible || !$isAuthenticated}
 			onclick={async () => {
 				playSound("basic_button");
 
@@ -222,12 +261,43 @@
 		max-width: 100%;
 	}
 
+	.tournament-title {
+		margin-bottom: calc(var(--layout-margin) + var(--box-margin));
+	}
+
+	.token-icon-white {
+		width: 22px;
+		height: 22px;
+		user-select: none;
+		pointer-events: none;
+		margin-bottom: -3px;
+		margin-left: 3px;
+	}
+
 	:global(.big-medal) {
 		position: absolute;
 		top: -40%;
 		right: 35%;
 		z-index: -1;
 		opacity: 0.05;
+	}
+
+	.eligibility-box {
+		overflow: hidden;
+		padding: var(--box-margin);
+		border-radius: var(--box-margin);
+		background-color: var(--box-color);
+		box-shadow: var(--box-shadow);
+		display: flex;
+		gap: var(--layout-margin);
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	:global(.eligibility-icon) {
+		opacity: 0.5;
+		padding-inline: var(--content-margin);
+		flex-shrink: 0;
 	}
 
 	.opacity-hover {
@@ -342,8 +412,14 @@
 		font-size: 20px;
 	}
 
-	.nothing-text {
+	.author {
 		opacity: 0.5;
-		text-align: center;
+		cursor: pointer;
+		transition: opacity 250ms ease;
+		max-width: fit-content;
+	}
+
+	.author:hover {
+		opacity: 0.25;
 	}
 </style>

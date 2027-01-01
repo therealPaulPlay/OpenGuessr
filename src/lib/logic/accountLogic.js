@@ -1,5 +1,5 @@
 import { resultScreenEnabled, lastDistance, lastExpCalculationSignedOut } from "$lib/stores/context-specific/resultScreenStore";
-import { isAuthenticated, supporterLevel, experience, username, selectedPinIndex, selectedBadge, elo, tokens, purchasedPins, accountDataLoaded, duelWinStreak } from "$lib/stores/accountStore";
+import { isAuthenticated, supporterLevel, experience, username, selectedPinIndex, selectedBadge, elo, tokens, purchasedPins, accountDataLoaded, duelWinStreak, accountCreatedAt } from "$lib/stores/accountStore";
 import { newFriendRequest } from "$lib/stores/context-specific/inboxOutboxStore";
 import { isTokenExpired } from "$lib/utils/isTokenExpired.js";
 import { loadResultScreenXP } from "$lib/logic/resultScoreLogic";
@@ -102,6 +102,7 @@ async function loadUserInfo() {
       supportedAmount.set(user.supported_amount);
       elo.set(user.elo);
       tokens.set(user.tokens);
+      accountCreatedAt.set(new Date(user.created_at));
 
       // Extract optional profile data
       if (user.pin != null) selectedPinIndex.set(user.pin);

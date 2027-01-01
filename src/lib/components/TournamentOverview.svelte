@@ -2,21 +2,30 @@
 	import { selectedTournamentId, tournamentData } from "$lib/stores/context-specific/tournamentStore";
 	import { tournamentInfoPopup } from "$lib/stores/uiStore";
 	import { playSound } from "$lib/utils/soundManager";
-	import { tooltip, Chip, Collapsible } from "openguessr-ui";
+	import { tooltip, Chip, Collapsible, TitleSeparator } from "openguessr-ui";
 	import { fetchTournaments } from "$lib/utils/fetchTournaments";
 	import { CalendarCheck2, Clock, Info, Medal, Ticket } from "@lucide/svelte";
 	import { onMount } from "svelte";
 	import { blur } from "svelte/transition";
 
-	let errorText = $state("No tournaments scheduled.");
-	let showOlder = $state(false);
+	let errorText = $state(null);
+	let showAll = $state(false);
 
 	onMount(async () => {
 		errorText = "Loading...";
 		const error = await fetchTournaments();
 		if (error) errorText = "Error: " + error;
-		else errorText = "No tournaments scheduled.";
+		else errorText = null; // No error, just no results
 	});
+
+	let nextTournament = $derived(
+		$tournamentData
+			? $tournamentData.filter((t) => t.status === "upcoming").sort((a, b) => new Date(a.date) - new Date(b.date))[0]
+			: null,
+	);
+	let activeTournaments = $derived(
+		$tournamentData ? $tournamentData.filter((t) => t.status !== "finished" && t.status !== "upcoming") : [],
+	);
 </script>
 
 {#snippet tournamentItem(tournament)}
@@ -79,25 +88,58 @@
 {/snippet}
 
 <div class="tournaments-container" class:container-min-height={!$tournamentData?.length}>
-	{#if $tournamentData?.length}
+	{const currentTournaments = $derived([...(nextTournament ? [nextTournament] : []), ...activeTournaments])}
+	{#if currentTournaments.length}
 		<div transition:blur class="inner-tournaments-container">
-			{#each $tournamentData?.filter((i) => i.status !== "finished") as tournament (tournament.id)}
+			{#each currentTournaments as tournament}
 				{@render tournamentItem(tournament)}
 			{/each}
 		</div>
 	{:else}
-		<p class="no-tournaments-text">{errorText}</p>
+		<p class="no-tournaments-text">{errorText ? errorText : "No upcoming tournaments."}</p>
 	{/if}
 </div>
 
-<Collapsible title="Recently finished" bind:isOpen={showOlder} ontoggle={() => playSound("toggle_button")}>
+<Collapsible
+	title="All tournaments"
+	bind:isOpen={showAll}
+	ontoggle={() => playSound("toggle_button")}
+	class="all-tournaments"
+>
+	<TitleSeparator text="Up next" noMargin={true} class="tournament-title-separator" />
 	<div class="tournament-scroll-container of-top of-bottom">
-		{#if $tournamentData?.length}
-			{#each $tournamentData?.filter((i) => i.status === "finished") as tournament (tournament.id)}
+		{const upNextTournaments = $derived(
+			$tournamentData
+				?.filter((i) => i.status === "upcoming" && i.id !== nextTournament?.id)
+				?.sort((a, b) => new Date(a.date) - new Date(b.date)),
+		)}
+		{#if upNextTournaments?.length}
+			{#each upNextTournaments as tournament (tournament.id)}
 				{@render tournamentItem(tournament)}
 			{/each}
 		{:else}
-			<p class="no-recently-finished-text">No finished tournaments.</p>
+			<div class="error-text-in-container">
+				<p class="error-text-in-collapsible">
+					{errorText ? errorText : "No upcoming tournaments."}
+				</p>
+			</div>
+		{/if}
+	</div>
+	<TitleSeparator text="Recently finished" noMargin={true} class="tournament-title-separator" />
+	<div class="tournament-scroll-container of-top of-bottom">
+		{const finishedTournaments = $tournamentData
+			?.filter((i) => i.status === "finished")
+			?.sort((a, b) => new Date(b.date) - new Date(a.date))}
+		{#if finishedTournaments?.length}
+			{#each finishedTournaments as tournament (tournament.id)}
+				{@render tournamentItem(tournament)}
+			{/each}
+		{:else}
+			<div class="error-text-in-container">
+				<p class="error-text-in-collapsible">
+					{errorText ? errorText : "No finished tournaments."}
+				</p>
+			</div>
 		{/if}
 	</div>
 </Collapsible>
@@ -180,6 +222,10 @@
 		margin-left: var(--panel-margin);
 	}
 
+	:global(.all-tournaments) {
+		margin-bottom: var(--layout-margin);
+	}
+
 	.tournament-field {
 		border-radius: var(--content-margin);
 		box-shadow: var(--box-shadow);
@@ -213,10 +259,22 @@
 		transform: translate(-50%, -50%);
 	}
 
-	.no-recently-finished-text {
+	.error-text-in-collapsible {
 		opacity: 0.5;
 		text-align: center;
 		padding-block: var(--box-margin);
+	}
+
+	.error-text-in-container {
+		background-color: var(--box-color);
+		border-radius: var(--box-margin);
+		width: 100%;
+		padding: var(--box-margin);
+		box-shadow: var(--box-shadow);
+	}
+
+	:global(.tournament-title-separator) {
+		margin-bottom: var(--content-margin) !important;
 	}
 
 	@media (max-width: 1200px) {

@@ -187,12 +187,21 @@
 	</div>
 	<div class="header-container header-margin-top">
 		<h2 class="header">Tournaments</h2>
+		<div class="header-button-container bar-menu">
+			<button
+				class="standard-button bright large"
+				onclick={() => {
+					playSound("basic_button");
+					// TODO
+				}}><Plus size={20} strokeWidth={2.25} style="margin-bottom: -2px; margin-right: 2px;" /> Create</button
+			>
+		</div>
 	</div>
 	<TournamentOverview />
 	<div class="header-container header-margin-top">
 		<h2 class="header">Friends</h2>
 		<!-- Inbox, friend request and messages buttons-->
-		<div class="friend-button-container bar-menu">
+		<div class="header-button-container bar-menu">
 			<button
 				class="standard-button bright large"
 				style:position="relative"
@@ -340,7 +349,7 @@
 		gap: var(--layout-margin);
 	}
 
-	.friend-button-container {
+	.header-button-container {
 		border-radius: var(--layout-margin);
 		background-color: var(--box-color);
 	}

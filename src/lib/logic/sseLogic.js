@@ -1,5 +1,5 @@
 import { showNotification, showConfirmPopup } from "openguessr-ui";
-import { elo, duelWinStreak, tokens, supporterLevel } from "$lib/stores/accountStore";
+import { elo, duelWinStreak, tokens } from "$lib/stores/accountStore";
 import { acceptFriendRequest, declineFriendRequest, declineMatchInvite, acceptMatchInvite } from "$lib/logic/friendAPI";
 import { leaveCompetition } from "$lib/logic/competitionLogic";
 import { leaveMultiplayer, joinFromAnywhere } from "$lib/logic/multiplayerLogic";
@@ -129,9 +129,8 @@ export async function initializeSSEConnection() {
                             break;
 
                         case 'tournament-won':
-                            showConfirmPopup("You won!", "Congratulations, you won the tournament! Enjoy your prize.");
-                            if (data.tokenGain) tokens.set(get(tokens) + data.tokenGain);
-                            if (data.supporterTier) supporterLevel.set(Math.max(get(supporterLevel), data.supporterTier));
+                            showConfirmPopup("You won!", `Congratulations, you won the tournament and the prize of ${data.prize?.toLocaleString()} tokens!`);
+                            if (data.prize) tokens.set(get(tokens) + data.prize);
                             break;
 
                         case 'tournament-winner-announced':
