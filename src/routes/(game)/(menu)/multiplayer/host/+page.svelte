@@ -1,5 +1,4 @@
 <script>
-	import { ArrowRightLeft } from "@lucide/svelte";
 	import { get } from "svelte/store";
 	import {
 		teamAmount,
@@ -14,11 +13,11 @@
 	import { createMultiplayerRoom } from "$lib/logic/multiplayerLogic";
 	import { playSound } from "$lib/utils/soundManager";
 	import { Ticker, Tabs, showErrorPopup } from "openguessr-ui";
-	import { goto } from "$app/navigation";
-	import { idToMapName } from "$lib/utils/idToMapName";
 	import { restrictionNames } from "$lib/stores/context-specific/restrictionStore";
 	import MultiplayerHostDisplay from "$lib/components/MultiplayerHostDisplay.svelte";
 	import { multiplayer } from "$lib/stores/modeStore";
+	import MapPicker from "$lib/components/MapPicker.svelte";
+	import { goto } from "$app/navigation";
 
 	let isCreatingRoom = $state(false);
 	let isCurrentlyStarting = $state(false);
@@ -98,18 +97,17 @@
 			</div>
 			<div id="room-creation-map" class="multiplayer-host-settings">
 				<p>Map</p>
-				<div class="selected-map-field bright-soft">
-					<p id="multiplayer-map-display">
-						{idToMapName($multiplayerMap)}
-					</p>
-					<button
-						class="standard-button bright"
-						onclick={() => {
-							playSound("basic_button");
-							goto("/maps?for-multiplayer=true");
-						}}><ArrowRightLeft size={17} strokeWidth={2} /></button
-					>
-				</div>
+				<MapPicker
+					initialMap={$multiplayerMap}
+					pickerFunctions={{
+						value: (value) => {
+							$multiplayerMap = value;
+						},
+						end: () => {
+							goto("/multiplayer/host");
+						},
+					}}
+				/>
 			</div>
 			<!-- Create button -->
 			<div class="multiplayer-host-submit-area bar-menu">
@@ -190,21 +188,5 @@
 		box-shadow: var(--panel-shadow);
 		background-color: var(--box-color);
 		border-radius: var(--layout-margin);
-	}
-
-	.selected-map-field {
-		display: flex;
-		gap: var(--box-margin);
-		box-shadow: var(--box-shadow);
-		border-radius: var(--box-margin);
-		justify-content: left;
-		padding: var(--panel-margin);
-		width: fit-content;
-		align-items: center;
-		flex-wrap: wrap;
-	}
-
-	.selected-map-field p {
-		margin-inline: var(--box-margin);
 	}
 </style>

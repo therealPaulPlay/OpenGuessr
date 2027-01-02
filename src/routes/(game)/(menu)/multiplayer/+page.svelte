@@ -10,7 +10,12 @@
 		MessagesSquare,
 		UsersRound,
 	} from "@lucide/svelte";
-	import { divisionMatchHistoryPopup, friendBrowserPopup, messagesPopup } from "$lib/stores/uiStore";
+	import {
+		divisionMatchHistoryPopup,
+		friendBrowserPopup,
+		messagesPopup,
+		tournamentCreationPopup,
+	} from "$lib/stores/uiStore";
 	import { playSound } from "$lib/utils/soundManager";
 	import { isAuthenticated, warnReportEntryData } from "$lib/stores/accountStore";
 	import { loadedFriendsData } from "$lib/stores/context-specific/multiplayerStore";
@@ -192,7 +197,9 @@
 				class="standard-button bright large"
 				onclick={() => {
 					playSound("basic_button");
-					// TODO
+					const action = () => ($tournamentCreationPopup = true);
+					if ($isAuthenticated) action();
+					else signupPrompt(action);
 				}}><Plus size={20} strokeWidth={2.25} style="margin-bottom: -2px; margin-right: 2px;" /> Create</button
 			>
 		</div>

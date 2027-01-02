@@ -47,7 +47,7 @@
 	let currentController;
 	let currentFavController;
 
-	let forMultiplayer = $derived(browser && page.url.searchParams.get("for-multiplayer"));
+	let forPicker = $derived(browser && page.url.searchParams.get("for-picker"));
 
 	const categoriesArray = [
 		"All",
@@ -186,7 +186,7 @@
 
 	function playMap(name, community = false) {
 		playSound("juicy_button");
-		selectMap(name, { community, forMultiplayer });
+		selectMap(name, { community, forPicker });
 	}
 
 	function saveCommunityMap(name) {
@@ -293,7 +293,7 @@
 
 {#snippet liveChip()}
 	<Chip
-		mutedOpacity={!isMapSelected($defaultMap, false, forMultiplayer)}
+		mutedOpacity={!isMapSelected($defaultMap, false, forPicker)}
 		onclick={(e) => {
 			e.stopPropagation();
 			e.preventDefault();
@@ -316,7 +316,7 @@
 		href={"/maps/community/" + formatMapNameForUrl(map.name)}
 		onclick={() => {
 			playSound("basic_button");
-			goto("/maps/community/" + formatMapNameForUrl(map.name) + (forMultiplayer ? "?for-multiplayer=true" : ""));
+			goto("/maps/community/" + formatMapNameForUrl(map.name) + (forPicker ? "?for-picker=true" : ""));
 		}}
 	>
 		<button
@@ -349,7 +349,7 @@
 				name={map}
 				{imgUrl}
 				slim={true}
-				selected={isMapSelected(map, false, forMultiplayer)}
+				selected={isMapSelected(map, false, forPicker)}
 				chip={map === $defaultMap ? liveChip : undefined}
 				href={"/maps/official/" + formatMapNameForUrl(map)}
 				onclick={() => {
@@ -383,8 +383,8 @@
 				name={map}
 				{imgUrl}
 				slim={true}
-				selected={isMapSelected(map, false, forMultiplayer)}
-				disabled={forMultiplayer && map === "Country Guessr"}
+				selected={isMapSelected(map, false, forPicker)}
+				disabled={forPicker && map === "Country Guessr"}
 				onclick={() => {
 					playMap(map);
 				}}
@@ -406,7 +406,7 @@
 			<MapItem
 				name={map}
 				slim={true}
-				selected={isMapSelected(map, false, forMultiplayer)}
+				selected={isMapSelected(map, false, forPicker)}
 				href={"/maps/official/" + formatMapNameForUrl(map)}
 				onclick={() => {
 					playMap(map);
@@ -451,7 +451,7 @@
 			<MapItem
 				name={map}
 				slim={true}
-				selected={isMapSelected(map, false, forMultiplayer)}
+				selected={isMapSelected(map, false, forPicker)}
 				href={"/maps/official/" + formatMapNameForUrl(map)}
 				onclick={() => {
 					playMap(map);
@@ -470,7 +470,7 @@
 					name={map}
 					slim={true}
 					animate={true}
-					selected={isMapSelected(map, true, forMultiplayer)}
+					selected={isMapSelected(map, true, forPicker)}
 					href={"/maps/community/" + formatMapNameForUrl(map)}
 					onclick={() => {
 						playMap(map, true);

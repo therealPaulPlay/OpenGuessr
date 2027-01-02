@@ -6,7 +6,7 @@
 	import { blur } from "svelte/transition";
 	import { formatMapNameForUrl } from "$lib/utils/idToMapName";
 
-	let { map, showAuthor = true, forMultiplayer = false } = $props();
+	let { map, showAuthor = true, forPicker = false } = $props();
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -15,7 +15,7 @@
 	in:blur|global
 	onclick={() => {
 		playSound("basic_button");
-		goto("/maps/community/" + formatMapNameForUrl(map.name) + (forMultiplayer ? "?for-multiplayer=true" : ""));
+		goto("/maps/community/" + formatMapNameForUrl(map.name) + (forPicker ? "?for-picker=true" : ""));
 	}}
 	role="menu"
 	tabindex="0"

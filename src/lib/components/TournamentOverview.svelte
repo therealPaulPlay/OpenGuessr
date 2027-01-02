@@ -1,6 +1,9 @@
 <script>
-	import { selectedTournamentId, tournamentData } from "$lib/stores/context-specific/tournamentStore";
-	import { tournamentInfoPopup } from "$lib/stores/uiStore";
+	import {
+		selectedTournamentId,
+		tournamentData,
+	} from "$lib/stores/context-specific/tournamentStore";
+	import { tournamentCreationPopup, tournamentInfoPopup } from "$lib/stores/uiStore";
 	import { playSound } from "$lib/utils/soundManager";
 	import { tooltip, Chip, Collapsible, TitleSeparator } from "openguessr-ui";
 	import { fetchTournaments } from "$lib/utils/fetchTournaments";
@@ -96,7 +99,7 @@
 			{/each}
 		</div>
 	{:else}
-		<p class="no-tournaments-text">{errorText ? errorText : "No upcoming tournaments."}</p>
+		<p class="no-tournaments-text">{errorText ? errorText : "No current tournaments."}</p>
 	{/if}
 </div>
 
@@ -106,8 +109,8 @@
 	ontoggle={() => playSound("toggle_button")}
 	class="all-tournaments"
 >
-	<TitleSeparator text="Up next" noMargin={true} class="tournament-title-separator" />
 	<div class="tournament-scroll-container of-top of-bottom">
+		<TitleSeparator text="Up next" noMargin={true} class="tournament-title-separator" />
 		{const upNextTournaments = $derived(
 			$tournamentData
 				?.filter((i) => i.status === "upcoming" && i.id !== nextTournament?.id)
@@ -120,13 +123,24 @@
 		{:else}
 			<div class="error-text-in-container">
 				<p class="error-text-in-collapsible">
-					{errorText ? errorText : "No upcoming tournaments."}
+					{#if errorText}
+						{errorText}
+					{:else}
+						<!-- svelte-ignore a11y_click_events_have_key_events -->
+						No upcoming tournaments.
+						<span
+							role="link"
+							tabindex="0"
+							class="create-span"
+							onclick={() => {
+								$tournamentCreationPopup = true;
+							}}>Create one?</span
+						>
+					{/if}
 				</p>
 			</div>
 		{/if}
-	</div>
-	<TitleSeparator text="Recently finished" noMargin={true} class="tournament-title-separator" />
-	<div class="tournament-scroll-container of-top of-bottom">
+		<TitleSeparator text="Recently finished" noMargin={true} class="tournament-title-separator" />
 		{const finishedTournaments = $tournamentData
 			?.filter((i) => i.status === "finished")
 			?.sort((a, b) => new Date(b.date) - new Date(a.date))}
@@ -275,6 +289,15 @@
 
 	:global(.tournament-title-separator) {
 		margin-bottom: var(--content-margin) !important;
+	}
+
+	.create-span {
+		transition: opacity 250ms ease;
+		cursor: pointer;
+	}
+
+	.create-span:hover {
+		opacity: 0.5;
 	}
 
 	@media (max-width: 1200px) {

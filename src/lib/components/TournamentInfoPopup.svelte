@@ -146,10 +146,12 @@
 				{/each}
 			</div>
 		</div>
-	{:else}
+	{:else if $selectedTournament?.status !== "finished"}
 		<InfoBanner
 			text="Tournaments consist of multiple matches, with the top half of players advancing each round until a grand finale determines the winner."
 		/>
+	{:else}
+		<InfoBanner text="No recorded matches." />
 	{/if}
 	{#if $selectedTournament?.winner?.name}
 		<div transition:slide={{ axis: "y" }} style:width="100%">
@@ -271,7 +273,7 @@
 		user-select: none;
 		pointer-events: none;
 		margin-bottom: -3px;
-		margin-left: 3px;
+		margin-left: 2px;
 	}
 
 	:global(.big-medal) {

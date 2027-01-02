@@ -40,7 +40,7 @@
 	let mapLocationData = $derived(map?.map_data);
 	let locationIndex = $state(0);
 	let otherMapsByAuthor = $derived(map?.otherMaps ?? []);
-	let forMultiplayer = $derived(page.url.searchParams.get("for-multiplayer"));
+	let forPicker = $derived(page.url.searchParams.get("for-picker"));
 
 	let locationsArrayForSvgMap = $derived.by(() => {
 		if (mapLocationData?.locations?.length > 500) {
@@ -491,7 +491,7 @@
 						if (!map) return showNotification("Map not loaded yet, please try again.");
 
 						// Change to map
-						selectMap(map?.name, { community: isCommunity, forMultiplayer });
+						selectMap(map?.name, { community: isCommunity, forPicker });
 					}}
 				>
 					<Play strokeWidth={2.5} />
@@ -545,7 +545,7 @@
 		</div>
 		<div class="other-maps-section">
 			{#each otherMapsByAuthor as map}
-				<MapCard {map} showAuthor={false} {forMultiplayer} />
+				<MapCard {map} showAuthor={false} {forPicker} />
 			{/each}
 		</div>
 	{/if}

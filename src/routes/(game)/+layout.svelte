@@ -54,6 +54,7 @@
 	import MessagesPopup from "$lib/components/MessagesPopup.svelte";
 	import CompetitionResultPopup from "$lib/components/CompetitionResultPopup.svelte";
 	import Authentication from "$lib/components/Authentication.svelte";
+	import TournamentCreationPopup from "$lib/components/TournamentCreationPopup.svelte";
 
 	// Load panorama, ads, overfade etc.
 	onMount(() => {
@@ -111,6 +112,7 @@
 <MatchOverviewPopup />
 <TournamentInfoPopup />
 <TournamentMatchResultsPopup />
+<TournamentCreationPopup />
 <InboxPopup />
 <OutboxPopup />
 <CompetitionResultPopup />
